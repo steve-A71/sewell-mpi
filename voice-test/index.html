@@ -228,7 +228,11 @@ el('go').onclick = async () => {
    el('status').textContent = 'Generating section ' + (i + 1) + ' of ' + sections.length + '…';
    el('progress').style.width = Math.round(i / sections.length * 100) + '%';
    let count = 0;
-   for await (const { audio } of engine.tts.stream(spoken(text), { voice, speed })) {
+   // Pass a closed splitter: with a plain string, kokoro-js 1.2.1 never releases the last sentence and waits forever.
+   const splitter = new lib.TextSplitterStream();
+   splitter.push(spoken(text));
+   splitter.close();
+   for await (const { audio } of engine.tts.stream(splitter, { voice, speed })) {
     pieces.push(audio.audio);
     count += audio.audio.length;
    }
