@@ -1,0 +1,483 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewell Ford Lincoln • Video MPI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#132b45;font:15px Arial,sans-serif}header{background:#102c4c;color:white}nav,main{max-width:1100px;margin:auto;padding:20px;display:flex;align-items:center;gap:16px}nav strong{font-size:19px;letter-spacing:-.4px}nav span{font-size:12px;letter-spacing:2px;color:#a8d6ff}button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #c7d3df;border-radius:8px;padding:12px;min-height:44px;min-width:0}button{cursor:pointer;font-weight:bold}button:hover{border-color:#1474d7}nav button{margin-left:auto;background:transparent;border-color:#63809e;font-size:14px}main{align-items:start;display:grid;grid-template-columns:1.45fr 1fr;padding-top:30px}section,aside{background:white;border:1px solid #dae3eb;border-radius:15px;padding:22px;box-shadow:0 3px 8px #16345406}h1,h2{margin:0;font-size:24px;letter-spacing:-.7px}h2{font-size:21px}p,small{color:#516880;line-height:1.5}p{margin:7px 0 17px}aside{position:sticky;top:15px;border-top:4px solid #1167c3}input,textarea,select{width:100%;font-size:16px}label{font-weight:bold;font-size:14px;display:block}label input,label select{margin-top:7px;font-weight:400}.pair,.wheels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wheels{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}.wheels label{text-align:center;font-size:12px;color:#526880}.wheels input{text-align:center;font-size:19px;padding:9px 1px;background:#f7fafd}article{padding-top:17px;margin-top:17px;border-top:1px solid #e2e9f0}b{font-size:17px}small{font-weight:normal;font-size:13px}.choices{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.choices button{flex:auto;font-size:14px;padding:9px;color:#435a70}.choices [aria-pressed=true]{background:#e4f1ff;border-color:#2674c7;color:#095397}.choices button:first-child[aria-pressed=true]{background:#e1f6ef;color:#07664f;border-color:#42a186}textarea{resize:vertical;line-height:1.55;margin-top:10px}#script{height:clamp(240px,44vh,500px);background:#f8fafc}#copy{background:#1165c6;color:white;width:100%;border:none;margin-top:12px}#copy:disabled{background:#63778c;cursor:default}#msg{font-size:14px;margin:10px 0 0}#meta{color:#185ba0;font-weight:bold;font-size:14px;margin-top:12px}a{color:#145ea9;display:inline-block;padding:12px 0}#jump{display:none}summary{cursor:pointer;padding:14px 0;font-weight:bold}details{border-top:1px solid #dae3eb;margin-top:16px}details p{margin:0}input:focus,textarea:focus,select:focus{outline:2px solid #287bea}
+@media(max-width:760px){main{display:block;padding:12px 12px 70px}nav{padding:12px;gap:5px}nav strong{font-size:16px}nav span{display:none}section,aside{padding:15px}aside{position:static;margin-top:12px}#jump{display:block;position:fixed;bottom:10px;right:14px;background:#102c4c;color:white;padding:13px 19px;border-radius:30px;text-decoration:none;box-shadow:0 3px 10px #132b4530}.wheels{gap:5px}.wheels label{font-size:11px}}
+
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 7px}
+.tiles>div{text-align:center;font-size:12px}.tiles strong{display:block;margin:5px 0}
+.tile{width:100%;height:82px;border:dashed 1px #719aca;background:#f1f7fe;color:#1761ab;font-size:24px;padding:0;overflow:hidden}
+.tile img,#review img{width:100%;height:100%;object-fit:contain;display:block}
+.tiles button:not(.tile){font-size:13px;padding:5px 12px;min-height:36px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:14px;color:#15579b}
+#batch,#save{background:#1265ba;color:white}#count{margin:10px 0;font-weight:bold;color:#1265ba}
+dialog{max-width:min(94vw,650px);border:0;border-radius:14px;color:inherit}dialog::backdrop{background:#0b223bcc}
+#large{display:block;max-width:83vw;width:100%;max-height:70vh;object-fit:contain;margin:10px 0}
+#actions{display:grid;gap:8px;margin-top:10px}#review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#review button{font-size:12px;padding:4px}#review img{height:78px;margin-bottom:5px}
+aside{max-height:94vh;overflow:auto}#script{height:240px}
+@media(max-width:760px){aside{max-height:none}.tiles{gap:4px}.tiles strong{font-size:11px}}
+#cinema{background:black;color:white;padding:0;width:min(95vw,540px);height:88dvh}#scene{width:100%;height:100%;object-fit:contain}#subtitles{position:absolute;bottom:0;left:0;right:0;color:white;background:#000c;padding:18px;font-size:clamp(16px,2.5vh,22px);line-height:1.35;text-align:center;margin:0}#end{position:absolute;top:8px;right:8px;background:#111c;color:white}#play{background:#106756;color:white;width:100%;margin-bottom:8px}#speak{width:20px;min-height:20px;vertical-align:middle;margin:0 6px 0 0}#review button{overflow-wrap:anywhere}main>*{min-width:0}</style>
+</head><body><header><nav><strong>Sewell Ford Lincoln</strong><span>MPI 2.0</span><button id="reset">New vehicle</button></nav></header>
+<main><section><h1>MPI 2.0 · Photo test</h1><p>Photos stay on this device. Save a copy before closing or refreshing.</p>
+<label style="display:block;margin-bottom:16px">Vehicle type<select id="mode" autocomplete="off"><option value="standard">Conventional</option><option value="ev">Battery electric (BEV)</option></select></label>
+<div class="tools"><button id="batch">Load photos in order</button><button id="save">Save local copy</button><button id="restore">Open saved inspection</button><input hidden="" type="file" id="backup" accept=".html,text/html"></div>
+<div id="count" role="status"></div><p>Fill empty slots in file picker order. Tires and brakes each go left front, right front, left rear, right rear. Check the thumbnails before saving.</p>
+<form autocomplete="off" id="form"><div class="pair"><label>Technician<input id="tech" placeholder="First name"></label><label>Vehicle<input id="vehicle" placeholder="2022 F-150"></label>
+<label>Customer<input id="customer" placeholder="Optional"></label><label>Mileage<input id="miles" inputmode="numeric" pattern="[0-9]{1,7}" placeholder="Optional"></label></div>
+<div id="items"></div><article><label>Additional findings or recommendations<textarea rows="2" id="extra" placeholder="Use customer-friendly wording."></textarea></label></article></form></section>
+<aside id="output"><h2>Voice-over script</h2><div id="meta"></div><textarea id="script" readonly="" aria-label="Generated narration" placeholder="Your narration will appear here as you fill in the inspection."></textarea>
+<button id="copy">Copy script</button><p id="msg" role="status"></p>
+<h3>Photo sequence</h3><button id="play">Play inspection preview</button><label><input type="checkbox" id="speak">Use local device voice</label><p>Estimated photo timing. Preview only. Save a local copy to keep your inspection.</p><div id="review"></div></aside></main><a id="jump" href="#output">Review ↓</a>
+<dialog id="cinema"><img id="scene" alt=""><p id="subtitles"></p><button id="end">Close</button></dialog><dialog id="viewer"><b id="caption"></b><img id="large" alt="Inspection preview"><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="editor"><b id="editTitle"></b><div id="actions"></div></dialog>
+<script id="snapshot" type="application/json"></script>
+<script>
+const saved=document.getElementById('snapshot').textContent;
+document.getElementById('snapshot').textContent='';
+const cleanPage='<!doctype html>'+document.documentElement.outerHTML;
+const el=id=>document.getElementById(id);
+const positions=['Left front','Right front','Left rear','Right rear'];
+const standard=[
+['t','Tire tread','32nds of an inch',['Even wear','Uneven wear','Other concern'],'The tread is wearing evenly.','Tires'],
+['b','Brake pads','millimeters',['Continue service','Monitor','Concern'],'Your brake pads can stay in service.','Brakes'],
+['s','Front suspension','',['No concerns','Concern'],'We found no concerns with the front suspension.','Front suspension'],
+['r','Rear suspension','',['No concerns','Concern'],'We found no concerns with the rear suspension.','Rear suspension'],
+['e','Engine compartment','',['No visible leaks','Leak present'],'We found no visible leaks in the engine compartment.','Engine compartment'],
+['f','Fluid levels','',['Levels OK · topped off as needed','Concern'],'We topped off any fluids that needed it. All the levels we checked are now within range.','Fluid levels'],
+['a','Engine air filter','',['Continue service','Dirty · replace','Other concern'],'Your engine air filter is in good condition and can stay in service.','Engine air filter'],
+['w','Wiper blades','',['Continue service','Replace'],'Your wiper blades are in good condition.','Wiper blades']
+];
+function check(id,title,good){
+ return [id,title,'',['No concerns','Concern'],good,title];
+}
+const electric=[
+ standard[0],standard[1],
+ check('front','Front suspension, steering linkage, brake lines and hoses','We found no concerns with the front suspension, steering linkage, brake lines or hoses.'),
+ check('rear','Rear suspension, shocks or struts, linkage, brake lines and hoses','We found no concerns with the rear suspension, shocks or struts, linkage, brake lines or hoses.'),
+ ['leaks','Fluid leaks','',['No visible leaks','Leak present'],'We found no visible fluid leaks.','Fluid leaks'],
+ check('pack','High-voltage battery enclosure','We found no visible dents or damage on the high-voltage battery enclosure.'),
+ check('cool','EV battery cooling system, hoses and piping','We found no visible concerns with the battery cooling system, hoses or piping.'),
+ ['fw','Front wipers','',['Continue service','Replace'],'Your front wipers are in good condition.','Front wipers'],
+ ['rw','Rear wiper','',['Continue service','Replace','Not equipped'],'Your rear wiper is in good condition.','Rear wiper']
+];
+let groups=standard;
+const state={};
+function buildGroups(){
+ el('items').replaceChildren();
+for(const [id,title,unit,options] of groups){
+ const block=document.createElement('article');
+ block.innerHTML='<b>'+title+'</b> <small>'+unit+'</small>';
+ if(unit){
+ block.innerHTML+='<div class="wheels">'+positions.map((pos,i)=>'<label>'+pos+'<input type="number" aria-label="'+title+' '+pos+'" id="'+id+i+'" min="0" max="99" step="0.1" inputmode="decimal" placeholder="–"></label>').join('')+'</div>';
+ }
+ const row=document.createElement('div');
+ row.className='choices';
+ options.forEach((option,i)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=option;
+ button.setAttribute('aria-pressed','false');
+ button.onclick=()=>{
+ state[id]=state[id]===i?undefined:i;
+ [...row.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',String(state[id]===j)));
+ const note=el(id+'note');
+ note.hidden=!needsNote(id);
+ note.required=!note.hidden;
+ if(id==='rw'){
+  el('photosrw').hidden=state.rw===2;
+  generation++;draw();
+ }
+ update();
+ };
+ row.append(button);
+ });
+ block.append(row);
+ const note=document.createElement('textarea');
+ note.hidden=true;note.rows=2;note.id=id+'note';
+ note.setAttribute('aria-label',title+' details');
+ note.placeholder='Describe the finding and recommended action in full sentences.';
+ block.append(note);
+ if(unit)block.insertAdjacentHTML('beforeend','<label>Recommendation<select id="'+id+'rec">'+(id==='t'?['','Rotate tires','Rotate next service','Check alignment','Rotate and check alignment','Replace front tires','Replace rear tires','Replace all four tires']:['','Replace front pads','Replace rear pads','Replace front and rear pads']).map(v=>'<option value="'+v+'">'+(v||'No recommendation selected')+'</option>').join('')+'</select></label>');
+ const panel=document.createElement('div');panel.id='photos'+id;block.append(panel);
+ el('items').append(block);
+}
+}
+function needsNote(id){return !(id==='rw'&&state.rw===2)&& state[id]>0 && !(state[id]===1 && ['a','b'].includes(id))}
+const value=id=>el(id).value.trim();
+const sentence=str=>/[.!?]$/.test(str)?str:str+'.';
+const spokenSections=new Set();
+function update(){
+ spokenSections.clear();
+ const parts=[];
+ let issue='';
+ for(const [id,title,unit,options,good,label] of groups){
+ const lines=[];
+ if(unit){
+ const readings=positions.map((p,i)=>value(id+i));
+ const spoken=unit==='millimeters'?unit:'thirty-seconds of an inch';
+ if(readings.every(v=>v!==''&&v===readings[0])){
+ lines.push('All four '+(id==='t'?'tires':'brake pads')+' measure '+readings[0]+' '+spoken+'.');
+ }else{
+ const list=readings.flatMap((v,i)=>v===''?[]:[positions[i].toLowerCase()+' at '+v]);
+ if(list.length)lines.push((id==='t'?'Here are your tread depths in ':'Here are your brake pad measurements in ')+spoken+'. '+list.join(', ')+'.');
+ }
+ }
+ const choice=state[id];
+ if(choice===0)lines.push(good);
+ if(id==='a'&&choice===1)lines.push('You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.');
+ if(id==='b'&&choice===1)lines.push('We recommend monitoring brake pad wear at your next service.');
+ if(needsNote(id)){
+ const note=value(id+'note');
+ if(!note)issue ||= 'Add details for '+title.toLowerCase()+'.';
+ else lines.push(label+'. '+sentence(note));
+ }
+ if(unit&&!el(id+'rec').disabled&&value(id+'rec')){
+ if(id==='b'&&choice===0)issue ||= 'Review the brake selection. Continue service conflicts with replacement.';
+ const rec=value(id+'rec');
+ lines.push(rec==='Rotate next service' ? 'We recommend rotating your tires at your next service.' : 'Our recommendation is to '+rec.toLowerCase()+'.');
+ }
+ if(lines.length){spokenSections.add(id);parts.push(lines.join(' '));}
+ }
+ if(value('extra'))parts.push(sentence(value('extra')));
+ if(!el('form').checkValidity()&&!issue)issue='Check mileage and measurements. Use digits only for mileage.';
+ const greeting='Hello'+(value('customer')?' '+value('customer'):'')+'. '+(value('tech')?value('tech'):'Our technician')+' completed the multi-point inspection on your '+(value('vehicle')||'vehicle')+(value('miles')?' at '+Number(value('miles')).toLocaleString('en-US')+' miles':'')+'. Let’s take a look at the findings.';
+ const script=parts.length?[greeting,...parts,'Thank you for choosing Sewell Ford for your vehicle’s needs. Your service advisor can review the findings with you and answer any questions.'].join('\n\n'):'';
+ el('script').value=script;
+ const words=script?script.split(/\s+/).length:0;
+ el('meta').textContent=words+' words · About '+Math.round(words*60/174)+' sec · Target 60–90 sec';
+ el('copy').disabled=!!issue||!script;
+ el('msg').textContent=issue||(script?'Review the script, then paste it into CapCut’s text-to-speech tool.':'Add a measurement or finding to start.');
+}
+el('form').oninput=update;
+el('form').onsubmit=e=>e.preventDefault();
+el('copy').onclick=async()=>{
+ const box=el('script');
+ try{await navigator.clipboard.writeText(box.value)}
+ catch{
+ box.focus();box.select();
+ if(!document.execCommand('copy')){el('msg').textContent='Text selected. Use your device’s Copy command.';return}
+ }
+ el('msg').textContent='Copied. Ready to paste into CapCut.';
+};
+el('reset').onclick=()=>{
+ if(!confirm('Clear this inspection and keep the technician name?'))return;
+ generation++;if(el('photosrw'))el('photosrw').hidden=false;areas.forEach(a=>a.pictures=[]);el('large').removeAttribute('src');draw();
+ const tech=value('tech');el('form').reset();el('tech').value=tech;
+ for(const [id] of groups){delete state[id];el(id+'note').hidden=true;el(id+'note').required=false}
+ document.querySelectorAll('[aria-pressed]').forEach(btn=>btn.setAttribute('aria-pressed','false'));
+ update();window.scrollTo(0,0);
+};
+let areas=[];
+function setMode(mode){
+ groups=mode==="ev"?electric:standard;
+ el("mode").value=mode;
+ buildGroups();
+ areas=groups.map(([id,title,unit])=>({
+ id,title,labels:unit?positions:[title],pictures:[],panel:el('photos'+id)
+}));
+}
+function tireControls(){
+ const selector=el('trec');
+ selector.disabled=groups===electric;
+ selector.parentElement.hidden=selector.disabled;
+}
+function activeAreas(){return areas.filter(a=>!a.panel.hidden)}
+let generation=0;
+el('mode').onchange=()=>{
+ const mode=el('mode').value;
+ const previous=groups===electric?'ev':'standard';
+ if(busy){el('mode').value=previous;return}
+ const shared=areas.slice(0,2);
+ const other=areas.slice(2);
+ const entered=other.some(a=>a.pictures.some(Boolean)||state[a.id]!==undefined||Array.from(a.panel.parentElement.querySelectorAll('input,textarea')).some(n=>n.value));
+ if(entered&&!confirm('Changing vehicle type clears type-specific findings and photos. Tires, brakes and vehicle details carry over. Continue?')){
+  el('mode').value=previous;return;
+ }
+ generation++;
+ for(const area of other)delete state[area.id];
+ setMode(mode);
+ shared.forEach((a,i)=>{
+  areas[i].panel.parentElement.replaceWith(a.panel.parentElement);
+  areas[i]=a;
+ });
+ tireControls();draw();update();
+};
+let busy=false;
+const button=(label,action)=>{
+ const b=document.createElement('button');
+ b.type='button';b.textContent=label;b.onclick=action;
+ return b;
+};
+function slots(){
+ return activeAreas().flatMap(area=>Array.from({length:Math.max(area.labels.length,area.pictures.length)},(_,i)=>({area,i})));
+}
+function nameOf(area,i){
+ return area.labels[i]||'Extra '+(i-area.labels.length+1);
+}
+function fullName(area,i){
+ return area.labels.length===1&&i===0?area.title:area.title+' · '+nameOf(area,i);
+}
+function showPhoto(area,i){
+ el('large').src=area.pictures[i];
+ el('caption').textContent=fullName(area,i);
+ el('viewer').showModal();
+}
+function draw(){
+ const all=slots();
+ const filled=all.filter(({area,i})=>area.pictures[i]);
+ const base=filled.filter(({area,i})=>i<area.labels.length).length;
+ el('count').textContent=base+' / '+activeAreas().reduce((n,a)=>n+a.labels.length,0)+' photo slots · '+(filled.length-base)+' extra';
+ el('review').replaceChildren();
+ for(const area of activeAreas()){
+  const grid=document.createElement('div');grid.className='tiles';
+  area.panel.replaceChildren(grid);
+  for(const {area:owner,i} of all){
+   if(owner!==area)continue;
+   const card=document.createElement('div');
+   const src=area.pictures[i];
+   const label=nameOf(area,i);
+   const tile=button(src?'':'+',()=>src?showPhoto(area,i):choose([{area,i}]));
+   tile.className='tile';tile.setAttribute('aria-label',(src?'Preview ':'Add ')+fullName(area,i));
+   if(src){
+    const image=new Image();image.src=src;image.alt=label;tile.append(image);
+   }
+   const title=document.createElement('strong');title.textContent=label;
+   card.append(tile,title);
+   if(src){
+    card.append(button('Edit',()=>edit(area,i)));
+    const thumb=button('',()=>showPhoto(area,i));thumb.append(tile.firstChild.cloneNode(),document.createTextNode(fullName(area,i)));
+    el('review').append(thumb);
+   }
+   grid.append(card);
+  }
+  const row=document.createElement('div');row.className='tools';
+  row.append(button('+ Add photos',()=>choose(all.filter(x=>x.area===area&&!area.pictures[x.i]),area)),
+   button('Camera',()=>choose(all.filter(x=>x.area===area&&!area.pictures[x.i]).slice(0,1),area,true)));
+  area.panel.append(row);
+  if(area.labels.length===4){
+   const summary=document.createElement('p');
+   const missing=area.labels.filter((label,i)=>!area.pictures[i]);
+   summary.textContent=missing.length?'Missing photos — '+missing.join(', '):'All four photos loaded';
+   area.panel.append(summary);
+  }
+ }
+}
+function edit(area,i){
+ const menu=el('actions');menu.replaceChildren();
+ el('editTitle').textContent=fullName(area,i);
+ const close=()=>el('editor').close();
+ menu.append(button('Replace',()=>{close();choose([{area,i}])}),
+ button('Retake',()=>{close();choose([{area,i}],null,true)}),
+ button('Remove',()=>{
+  if(i<area.labels.length)area.pictures[i]=null;
+  else area.pictures.splice(i,1);
+  close();draw();
+ }));
+ const target=document.createElement('select');
+ target.setAttribute('aria-label','Move or swap with');
+ const destinations=slots().filter(x=>x.area!==area||x.i!==i);
+ destinations.forEach(({area,i},index)=>target.add(new Option(fullName(area,i),index)));
+ menu.append(target,button('Move or swap',()=>{
+  const to=destinations[target.selectedIndex];
+  const old=to.area.pictures[to.i];
+  to.area.pictures[to.i]=area.pictures[i];
+  if(!old&&i>=area.labels.length)area.pictures.splice(i,1);
+  else area.pictures[i]=old||null;
+  close();draw();
+ }),button('Cancel',close));
+ el('editor').showModal();
+}
+async function resize(file){
+ const url=URL.createObjectURL(file);
+ const img=new Image();
+ const canvas=document.createElement('canvas');
+ try{
+  await new Promise((resolve,reject)=>{
+   img.onload=resolve;
+   img.onerror=reject;
+   img.src=url;
+  });
+  for(const limit of [1920,1280,960]){
+   const scale=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   const context=canvas.getContext('2d');
+   if(!context)continue;
+   context.drawImage(img,0,0,canvas.width,canvas.height);
+   const jpeg=canvas.toDataURL('image/jpeg',.87);
+   if(jpeg.startsWith('data:image/jpeg;base64,'))return jpeg;
+  }
+  throw Error('Image conversion failed');
+ }finally{
+  canvas.width=canvas.height=0;
+  img.removeAttribute('src');
+  URL.revokeObjectURL(url);
+ }
+}
+function choose(targets,extraArea=null,camera=false){
+ if(busy){alert('Please wait for the current photos to finish.');return}
+ const token=generation;
+ const input=document.createElement('input');input.type='file';input.accept='image/*';
+ input.multiple=!camera&&(!!extraArea||targets.length>1);
+ if(camera)input.setAttribute('capture','environment');
+ input.hidden=true;
+ document.body.append(input);
+ input.oncancel=()=>input.remove();
+ input.onchange=async()=>{
+  input.remove();
+  if(token!==generation||!input.files.length)return;
+  const files=Array.from(input.files);
+  if(!extraArea&&files.length>targets.length){alert('Choose up to '+targets.length+' photos. Use Add photos in each section for extras.');return}
+  busy=true;el('save').disabled=true;
+  const errors=[];
+  try{
+   for(const [index,file] of files.entries()){
+    const target=targets[index]||{area:extraArea,i:Math.max(extraArea.labels.length,extraArea.pictures.length)};
+    el('count').textContent='Loading '+(index+1)+' of '+files.length;
+    try{
+     const data=await resize(file);
+     if(token!==generation)return;
+     target.area.pictures[target.i]=data;
+    }catch{errors.push(file.name+' — '+fullName(target.area,target.i))}
+   }
+  }finally{
+   busy=false;el('save').disabled=false;draw();
+  }
+  if(errors.length&&token===generation)alert('Could not read these images. Try JPEG or PNG.\n'+errors.join('\n'));
+ };
+ input.click();
+}
+el('batch').onclick=()=>{
+ const empty=slots().filter(({area,i})=>i<area.labels.length&&!area.pictures[i]);
+ if(empty.length)choose(empty);
+ else alert('All standard slots are filled. Use Add photos in a section for extra views.');
+};
+el('save').onclick=()=>{
+ const fields={};
+ for(const input of el('form').elements)if(input.id)fields[input.id]=input.value;
+ const data=JSON.stringify({mode:el("mode").value,fields,state,areaIds:areas.map(a=>a.id),pictures:areas.map(a=>a.pictures)}).replaceAll('<','\\u003c');
+ const marker='id="snapshot" type="application/json">';
+ const html=cleanPage.replace(marker,()=>marker+data);
+ const link=document.createElement('a');link.download='MPI-inspection-'+Date.now()+'.html';
+ link.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+};
+// Older saved EV files store photos by position, including the retired sections.
+const legacyElectricIds=['t','b','rotor','front','rear','leaks','pack','cool','health','condition','connections','fw','rw'];
+function inspectionPhotos(data){
+ const layout=data.mode==='ev'?electric:standard;
+ const currentIds=layout.map(group=>group[0]);
+ if(!Array.isArray(data.pictures))throw Error('Missing photographs');
+ let ids=data.areaIds;
+ if(ids===undefined){
+  ids=data.mode==='ev'&&data.pictures.length===legacyElectricIds.length
+   ? legacyElectricIds : currentIds;
+ }
+ const allowedIds=data.mode==='ev'?legacyElectricIds:currentIds;
+ if(!Array.isArray(ids)||ids.length!==data.pictures.length||
+    new Set(ids).size!==ids.length||ids.some(id=>!allowedIds.includes(id))||
+    currentIds.some(id=>!ids.includes(id)))throw Error('Invalid photo sections');
+ return new Map(ids.map((id,index)=>[id,data.pictures[index]]));
+}
+function loadInspection(data){
+ const photos=inspectionPhotos(data);
+ generation++;
+ for(const key of Object.keys(state))delete state[key];
+ el('form').reset();
+ setMode(data.mode);
+ tireControls();
+ for(const field of el('form').elements)if(field.id&&typeof data.fields[field.id]==='string')field.value=data.fields[field.id];
+ areas.forEach(area=>{
+  area.pictures=photos.get(area.id);
+  if(Number.isInteger(data.state[area.id]))area.panel.parentElement.querySelector('.choices').children[data.state[area.id]]?.click();
+ });
+}
+el('restore').onclick=()=>{if(!busy)el('backup').click()};
+el('backup').onchange=async event=>{
+ const file=event.target.files[0];
+ if(!file)return;
+ event.target.value='';
+ try{
+  const html=await file.text();
+  const match=html.match(/<script id="snapshot" type="application\/json">([\s\S]*?)<\/script>/);
+  const data=JSON.parse(match[1]);
+  if(!data.fields||!data.state)throw Error();
+  inspectionPhotos(data);
+  for(const list of data.pictures){
+   if(!Array.isArray(list)||list.some(src=>src!==null&&!/^data:image\/jpeg;base64,/.test(src)))throw Error();
+  }
+  if(busy||!confirm('Replace the current inspection with this saved copy?'))return;
+  loadInspection(data);
+  draw();update();
+ }catch{alert('Choose a saved MPI 2.0 inspection HTML file.')}
+};
+if(saved)loadInspection(JSON.parse(saved));
+else {setMode('standard');tireControls();}
+draw();update();
+let run=0,timer,slideTimer;
+const synth=window.speechSynthesis;
+function stopPreview(){
+ run++;
+ clearTimeout(timer);
+ clearInterval(slideTimer);
+ if(synth&&el('speak').checked)synth.cancel();
+ el('scene').removeAttribute('src');
+}
+el('cinema').onclose=stopPreview;
+el('end').onclick=()=>el('cinema').close();
+el('play').onclick=()=>{
+ if(busy)return alert('Wait for the photos to finish loading.');
+ if(!activeAreas().some(a=>a.pictures.some(Boolean)))return alert('Add a photo first.');
+ if(el('copy').disabled)return alert(el('msg').textContent);
+ const voice=synth?.getVoices().find(v=>v.localService&&v.lang.startsWith('en-US'));
+ if(el('speak').checked&&!voice)return alert('No local US English voice is available. Uncheck device narration for a silent preview.');
+ const audio=el('speak').checked;
+ const paragraphs=value('script').split('\n\n');
+ const slides=[{text:paragraphs.shift(),images:[]}];
+ const ending=paragraphs.pop();
+ for(const area of activeAreas()){
+  const images=area.pictures.filter(Boolean);
+  const text=spokenSections.has(area.id)?paragraphs.shift():'';
+  if(images.length||text)slides.push({text,images});
+ }
+ if(paragraphs.length)slides.push({text:paragraphs.join(' '),images:[]});
+ slides.push({text:ending,images:[]});
+ el('cinema').showModal();
+ const token=++run;
+ function play(index){
+  if(token!==run)return;
+  clearInterval(slideTimer);
+  clearTimeout(timer);
+  if(index===slides.length){el('cinema').close();return}
+  const {images,text}=slides[index];
+  const ms=Math.max(1800,images.length*1300,text.split(/\s+/).length*60000/174);
+  el('subtitles').textContent=text;
+  const img=el('scene');
+  img.hidden=!images.length;
+  if(images.length)img.src=images[0];
+  let pos=0;
+  if(images.length>1)slideTimer=setInterval(()=>{
+   if(++pos<images.length)img.src=images[pos];
+  },ms/images.length);
+  let done=false;
+  function next(){
+   if(done||token!==run)return;
+   done=true;
+   if(pos<images.length-1){
+    img.src=images[images.length-1];
+    clearInterval(slideTimer);
+    timer=setTimeout(()=>play(index+1),850);
+   }else play(index+1);
+  }
+  if(audio&&text){
+   const speech=new SpeechSynthesisUtterance(text.replace(/\bMrs\./gi,'Missus').replace(/\bMr\./gi,'Mister').replace(/Sewell/g,'Sool'));
+   speech.voice=voice;
+   speech.onend=next;
+   speech.onerror=()=>{if(token===run){el('cinema').close();alert('Device speech stopped. Try a silent preview.')}};
+   synth.speak(speech);
+  }else timer=setTimeout(next,ms);
+ }
+ play(0);
+};
+</script></body></html>

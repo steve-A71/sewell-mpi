@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewell MPI • Voice test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#132b45;font:15px Arial,sans-serif}
+header{background:#102c4c;color:#fff;padding:14px 16px}
+header strong{font-size:18px}header span{display:block;font-size:12px;letter-spacing:2px;color:#a8d6ff;margin-top:3px}
+main{max-width:720px;margin:auto;padding:14px 12px 60px}
+section{background:#fff;border:1px solid #dae3eb;border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+p,small{color:#516880;line-height:1.5}p{margin:6px 0}
+button,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #c7d3df;border-radius:8px;padding:11px;min-height:44px}
+button{font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#1165c6;color:#fff;border:none;width:100%}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.voices label{border:1px solid #c7d3df;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;font-weight:bold}
+.voices label small{display:block;font-weight:normal;font-size:12px}
+.voices input{width:20px;height:20px;margin:0}
+.voices label:has(input:checked){border-color:#2674c7;background:#e4f1ff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row label{font-weight:bold;font-size:14px}
+select{flex:1 1 200px;min-width:0;max-width:100%}
+textarea{width:100%;min-height:220px;line-height:1.5;resize:vertical;font-size:15px}
+.bar{height:10px;background:#e2e9f0;border-radius:5px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;width:0;background:#1165c6;transition:width .2s}
+#status{font-weight:bold;color:#185ba0}
+#error{color:#b3261e;font-weight:bold;white-space:pre-wrap}
+audio{width:100%;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #e2e9f0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv b{color:#435a70}
+</style>
+</head>
+<body>
+<header><strong>Sewell Ford Lincoln</strong><span>VIDEO MPI · STAGE 1 VOICE TEST</span></header>
+<main>
+
+<section>
+<h2>1. This phone</h2>
+<div class="kv" id="device"></div>
+<p><small>The voice engine downloads once (about 90 MB), then stays saved on this phone. Use Wi-Fi for the first run. Nothing you type here leaves the phone. Keep the screen on while it works.</small></p>
+</section>
+
+<section>
+<h2>2. Pick a voice and pace</h2>
+<div class="voices" id="voices"></div>
+<div class="row">
+ <label for="speed">Pace</label>
+ <select id="speed">
+  <option value="0.85">Slower (0.85)</option>
+  <option value="0.9">Calm (0.9)</option>
+  <option value="1" selected>Normal (1.0)</option>
+ </select>
+</div>
+<div class="row">
+ <label for="engine">Engine</label>
+ <select id="engine">
+  <option value="wasm">Standard (works on all phones)</option>
+  <option value="webgpu">Graphics chip (faster if supported, larger download)</option>
+ </select>
+</div>
+</section>
+
+<section>
+<h2>3. Sample narration</h2>
+<p><small>Test data only. Each block separated by a blank line is one inspection section. You can edit the text to try other wording or pronunciations.</small></p>
+<textarea id="script"></textarea>
+</section>
+
+<section>
+<h2>4. Generate and listen</h2>
+<button class="primary" id="go">Generate narration</button>
+<div class="bar"><div id="progress"></div></div>
+<p id="status">Ready.</p>
+<p id="error"></p>
+<audio id="player" controls hidden></audio>
+</section>
+
+<section>
+<h2>5. Results on this phone</h2>
+<table><thead><tr><th>Voice</th><th>Pace</th><th>Audio</th><th>Made in</th><th>Speed</th></tr></thead><tbody id="results"></tbody></table>
+<div class="row"><button id="copy" disabled>Copy results to send back</button></div>
+<p id="copied"></p>
+</section>
+
+</main>
+<script type="module">
+const el = id => document.getElementById(id);
+
+// Male voices with the strongest quality grades in this engine.
+const VOICES = [
+ ['am_michael', 'Michael', 'American'],
+ ['am_fenrir', 'Fenrir', 'American'],
+ ['am_puck', 'Puck', 'American'],
+ ['am_onyx', 'Onyx', 'American, deeper'],
+ ['bm_george', 'George', 'British'],
+ ['bm_fable', 'Fable', 'British']
+];
+
+// Synthetic test inspection. Wording follows the proposed v2.1 narration.
+const SAMPLE = `Hello. Jake completed the multi-point inspection on your 2022 F-150 at 48,210 miles. Let's take a look at the findings.
+
+Let's start with your tires. We measured the tread depth in thirty-seconds of an inch. The left front is at 7, the right front is at 7, the left rear is at 6, and the right rear is at 6. The tread is wearing evenly.
+
+Next, your brake pads. We measured them in millimeters. The left front is at 8, the right front is at 8, the left rear is at 6, and the right rear is at 5. We recommend monitoring brake pad wear at your next service.
+
+We found no concerns with the front suspension.
+
+We found no concerns with the rear suspension.
+
+We found no visible leaks in the engine compartment.
+
+You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.
+
+Your wiper blades are in good condition.
+
+Thank you for choosing Sewell Ford for your vehicle's needs. Your service advisor can review the findings with you and answer any questions.`;
+
+// Spoken-form substitutions applied before the voice engine sees the text.
+const SAY = [
+ [/\bSewell\b/g, 'Sool'],
+ [/\bF-([1-9])50\b/g, (m, d) => 'F ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
+ [/\bMach-E\b/gi, 'Mach E'],
+ [/\bBEV\b/g, 'B E V'],
+ [/\bMPI\b/g, 'M P I']
+];
+const spoken = text => SAY.reduce((t, [re, rep]) => t.replace(re, rep), text);
+
+const RATE = 24000;            // engine output sample rate
+const SECTION_GAP = 0.45;      // seconds of silence between sections
+
+// Device summary
+const ua = navigator.userAgent;
+const phone = /iPhone|iPad/.test(ua) ? 'iPhone / iPad (iOS ' + ((ua.match(/OS (\d+[_\d]*)/) || [])[1] || '?').replace(/_/g, '.') + ')'
+ : /Android/.test(ua) ? 'Android ' + ((ua.match(/Android ([\d.]+)/) || [])[1] || '') + ' · ' + ((ua.match(/; ([^;)]+) Build/) || ua.match(/Android [\d.]+; ([^;)]+)\)/) || [])[1] || 'model hidden')
+ : 'Desktop / other';
+const browser = /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : 'Other';
+const hasGPU = !!navigator.gpu;
+const deviceInfo = {
+ Phone: phone,
+ Browser: browser,
+ 'CPU cores': navigator.hardwareConcurrency || '?',
+ 'Graphics engine': hasGPU ? 'Available' : 'Not available'
+};
+el('device').innerHTML = Object.entries(deviceInfo).map(([k, v]) => '<b>' + k + '</b><span>' + v + '</span>').join('');
+if (!hasGPU) {
+ el('engine').querySelector('[value=webgpu]').disabled = true;
+}
+
+el('voices').innerHTML = VOICES.map(([id, name, note], i) =>
+ '<label><input type="radio" name="voice" value="' + id + '"' + (i ? '' : ' checked') + '><span>' + name + '<small>' + note + '</small></span></label>').join('');
+el('script').value = SAMPLE;
+
+// Engine loading (once per engine type)
+let lib = null;
+const engines = {};
+async function getEngine(kind) {
+ if (engines[kind]) return engines[kind];
+ if (!lib) {
+  el('status').textContent = 'Loading voice library…';
+  lib = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+ }
+ const files = {};
+ const started = performance.now();
+ const tts = await lib.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+  dtype: kind === 'webgpu' ? 'fp16' : 'q8',
+  device: kind,
+  progress_callback: p => {
+   if (p.status === 'progress' && p.total) {
+    files[p.file] = [p.loaded, p.total];
+    const loaded = Object.values(files).reduce((n, f) => n + f[0], 0);
+    const total = Object.values(files).reduce((n, f) => n + f[1], 0);
+    el('progress').style.width = Math.round(loaded / total * 100) + '%';
+    el('status').textContent = 'Downloading voice engine… ' + (loaded / 1048576).toFixed(0) + ' of ' + (total / 1048576).toFixed(0) + ' MB';
+   }
+  }
+ });
+ engines[kind] = { tts, loadSeconds: (performance.now() - started) / 1000 };
+ return engines[kind];
+}
+
+// WAV encoder for the combined narration
+function wav(samples) {
+ const buffer = new ArrayBuffer(44 + samples.length * 2);
+ const v = new DataView(buffer);
+ const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+ str(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); str(8, 'WAVE');
+ str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+ v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+ str(36, 'data'); v.setUint32(40, samples.length * 2, true);
+ for (let i = 0; i < samples.length; i++) {
+  const s = Math.max(-1, Math.min(1, samples[i]));
+  v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+ }
+ return new Blob([buffer], { type: 'audio/wav' });
+}
+
+const results = [];
+let busy = false;
+let lastUrl = null;
+
+el('go').onclick = async () => {
+ if (busy) return;
+ busy = true;
+ el('go').disabled = true;
+ el('error').textContent = '';
+ el('player').hidden = true;
+ el('progress').style.width = '0%';
+ let lock = null;
+ try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+ const voice = document.querySelector('[name=voice]:checked').value;
+ const speed = Number(el('speed').value);
+ const kind = el('engine').value;
+ try {
+  const engine = await getEngine(kind);
+  const sections = el('script').value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  if (!sections.length) throw Error('Add some narration text first.');
+  const pieces = [];
+  const sectionSeconds = [];
+  const started = performance.now();
+  for (const [i, text] of sections.entries()) {
+   el('status').textContent = 'Generating section ' + (i + 1) + ' of ' + sections.length + '…';
+   el('progress').style.width = Math.round(i / sections.length * 100) + '%';
+   let count = 0;
+   for await (const { audio } of engine.tts.stream(spoken(text), { voice, speed })) {
+    pieces.push(audio.audio);
+    count += audio.audio.length;
+   }
+   sectionSeconds.push(count / RATE);
+   if (i < sections.length - 1) pieces.push(new Float32Array(Math.round(SECTION_GAP * RATE)));
+  }
+  const makeSeconds = (performance.now() - started) / 1000;
+  const total = pieces.reduce((n, p) => n + p.length, 0);
+  const all = new Float32Array(total);
+  let offset = 0;
+  for (const p of pieces) { all.set(p, offset); offset += p.length; }
+  const audioSeconds = total / RATE;
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = URL.createObjectURL(wav(all));
+  el('player').src = lastUrl;
+  el('player').hidden = false;
+  el('progress').style.width = '100%';
+  const name = VOICES.find(v => v[0] === voice)[1];
+  const factor = audioSeconds / makeSeconds;
+  el('status').textContent = 'Done. ' + audioSeconds.toFixed(1) + ' s of narration made in ' + makeSeconds.toFixed(1) + ' s. Tap play.';
+  results.push({ voice: name, speed, kind, audioSeconds, makeSeconds, factor, loadSeconds: engine.loadSeconds, sectionSeconds });
+  el('results').insertAdjacentHTML('beforeend', '<tr><td>' + name + '</td><td>' + speed + '</td><td>' + audioSeconds.toFixed(1) + ' s</td><td>' + makeSeconds.toFixed(1) + ' s</td><td>' + factor.toFixed(2) + '×</td></tr>');
+  el('copy').disabled = false;
+ } catch (e) {
+  el('status').textContent = 'Stopped.';
+  const msg = e && e.message ? e.message : String(e);
+  el('error').textContent = (/fetch|network|load/i.test(msg) ? 'Could not download the voice engine. Check the connection (Wi-Fi recommended) and try again.\n' : '') + 'Error: ' + msg + (kind === 'webgpu' ? '\nTry the Standard engine.' : '');
+ } finally {
+  busy = false;
+  el('go').disabled = false;
+  try { await lock?.release(); } catch {}
+ }
+};
+
+el('copy').onclick = async () => {
+ const lines = ['Sewell MPI voice test results', ...Object.entries(deviceInfo).map(([k, v]) => k + ': ' + v)];
+ for (const r of results) {
+  lines.push(r.voice + ' · pace ' + r.speed + ' · ' + r.kind + ' · audio ' + r.audioSeconds.toFixed(1) + ' s · made in ' + r.makeSeconds.toFixed(1) + ' s (' + r.factor.toFixed(2) + 'x) · engine load ' + r.loadSeconds.toFixed(1) + ' s · sections ' + r.sectionSeconds.map(s => s.toFixed(1)).join('/'));
+ }
+ const text = lines.join('\n');
+ try { await navigator.clipboard.writeText(text); el('copied').textContent = 'Copied. Paste it into the chat.'; }
+ catch { el('copied').textContent = text; }
+};
+</script>
+</body>
+</html>
