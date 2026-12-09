@@ -78,6 +78,7 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #e2e9f0}
 <button class="primary" id="go">Generate narration</button>
 <div class="bar"><div id="progress"></div></div>
 <p id="status">Ready.</p>
+<p id="elapsed"></p>
 <p id="error"></p>
 <audio id="player" controls hidden></audio>
 </section>
@@ -157,32 +158,19 @@ el('voices').innerHTML = VOICES.map(([id, name, note], i) =>
  '<label><input type="radio" name="voice" value="' + id + '"' + (i ? '' : ' checked') + '><span>' + name + '<small>' + note + '</small></span></label>').join('');
 el('script').value = SAMPLE;
 
-// Engine loading (once per engine type)
-let lib = null;
-const engines = {};
-async function getEngine(kind) {
- if (engines[kind]) return engines[kind];
- if (!lib) {
-  el('status').textContent = 'Loading voice library…';
-  lib = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
- }
- const files = {};
- const started = performance.now();
- const tts = await lib.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-  dtype: kind === 'webgpu' ? 'fp16' : 'q8',
-  device: kind,
-  progress_callback: p => {
-   if (p.status === 'progress' && p.total) {
-    files[p.file] = [p.loaded, p.total];
-    const loaded = Object.values(files).reduce((n, f) => n + f[0], 0);
-    const total = Object.values(files).reduce((n, f) => n + f[1], 0);
-    el('progress').style.width = Math.round(loaded / total * 100) + '%';
-    el('status').textContent = 'Downloading voice engine… ' + (loaded / 1048576).toFixed(0) + ' of ' + (total / 1048576).toFixed(0) + ' MB';
-   }
-  }
+// The voice engine runs in a background worker so the screen stays responsive.
+let worker = null;
+function runWorker(job, onMessage) {
+ if (!worker) worker = new Worker('worker.js', { type: 'module' });
+ return new Promise((resolve, reject) => {
+  worker.onmessage = ({ data }) => {
+   if (data.type === 'error') reject(Error(data.message));
+   else if (data.type === 'done') resolve(data);
+   else onMessage(data);
+  };
+  worker.onerror = e => reject(Error(e.message || 'Voice engine stopped'));
+  worker.postMessage(job);
  });
- engines[kind] = { tts, loadSeconds: (performance.now() - started) / 1000 };
- return engines[kind];
 }
 
 // WAV encoder for the combined narration
@@ -204,6 +192,7 @@ function wav(samples) {
 const results = [];
 let busy = false;
 let lastUrl = null;
+let tick = null;
 
 el('go').onclick = async () => {
  if (busy) return;
@@ -218,28 +207,28 @@ el('go').onclick = async () => {
  const speed = Number(el('speed').value);
  const kind = el('engine').value;
  try {
-  const engine = await getEngine(kind);
   const sections = el('script').value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
   if (!sections.length) throw Error('Add some narration text first.');
-  const pieces = [];
-  const sectionSeconds = [];
-  const started = performance.now();
-  for (const [i, text] of sections.entries()) {
-   el('status').textContent = 'Generating section ' + (i + 1) + ' of ' + sections.length + '…';
-   el('progress').style.width = Math.round(i / sections.length * 100) + '%';
-   let count = 0;
-   // Pass a closed splitter: with a plain string, kokoro-js 1.2.1 never releases the last sentence and waits forever.
-   const splitter = new lib.TextSplitterStream();
-   splitter.push(spoken(text));
-   splitter.close();
-   for await (const { audio } of engine.tts.stream(splitter, { voice, speed })) {
-    pieces.push(audio.audio);
-    count += audio.audio.length;
+  const clips = [];
+  const t0 = performance.now();
+  tick = setInterval(() => { el('elapsed').textContent = 'Elapsed ' + Math.round((performance.now() - t0) / 1000) + ' s. This can take a few minutes on a phone.'; }, 1000);
+  const done = await runWorker({ sections: sections.map(spoken), voice, speed, kind }, msg => {
+   if (msg.type === 'status') el('status').textContent = msg.text;
+   if (msg.type === 'download') {
+    el('progress').style.width = Math.round(msg.loaded / msg.total * 100) + '%';
+    el('status').textContent = 'Downloading voice engine… ' + (msg.loaded / 1048576).toFixed(0) + ' of ' + (msg.total / 1048576).toFixed(0) + ' MB';
    }
-   sectionSeconds.push(count / RATE);
-   if (i < sections.length - 1) pieces.push(new Float32Array(Math.round(SECTION_GAP * RATE)));
-  }
-  const makeSeconds = (performance.now() - started) / 1000;
+   if (msg.type === 'section') {
+    el('status').textContent = 'Generating section ' + (msg.index + 1) + ' of ' + msg.count + '…';
+    el('progress').style.width = Math.round(msg.index / msg.count * 100) + '%';
+   }
+   if (msg.type === 'audio') clips[msg.index] = msg.samples;
+  });
+  const makeSeconds = done.makeSeconds;
+  const engine = { loadSeconds: done.loadSeconds };
+  const sectionSeconds = clips.map(c => c.length / RATE);
+  const pieces = [];
+  clips.forEach((c, i) => { pieces.push(c); if (i < clips.length - 1) pieces.push(new Float32Array(Math.round(SECTION_GAP * RATE))); });
   const total = pieces.reduce((n, p) => n + p.length, 0);
   const all = new Float32Array(total);
   let offset = 0;
@@ -261,6 +250,8 @@ el('go').onclick = async () => {
   const msg = e && e.message ? e.message : String(e);
   el('error').textContent = (/fetch|network|load/i.test(msg) ? 'Could not download the voice engine. Check the connection (Wi-Fi recommended) and try again.\n' : '') + 'Error: ' + msg + (kind === 'webgpu' ? '\nTry the Standard engine.' : '');
  } finally {
+  clearInterval(tick);
+  el('elapsed').textContent = '';
   busy = false;
   el('go').disabled = false;
   try { await lock?.release(); } catch {}
