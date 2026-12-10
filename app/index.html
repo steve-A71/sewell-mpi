@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sewell Video MPI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#132b45;font:16px Arial,sans-serif}
+header{background:#102c4c;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header strong{font-size:18px}header span{display:block;font-size:12px;letter-spacing:2px;color:#a8d6ff;margin-top:3px}
+#voiceBadge{float:right;font-size:12px;background:#1f4b7a;border-radius:20px;padding:5px 10px;margin-top:2px}
+main{max-width:720px;margin:auto;padding:12px 10px 90px}
+section.card{background:#fff;border:1px solid #dae3eb;border-radius:14px;padding:14px;margin-bottom:12px}
+section.off{opacity:.55}
+h2{font-size:18px;margin:0;flex:1}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+small,.hint{color:#516880;font-size:13px;line-height:1.45}
+label.f{display:block;font-weight:bold;font-size:13px;color:#435a70;margin:8px 0 4px}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid #c7d3df;border-radius:9px;background:#fff}
+input,select,textarea{width:100%;padding:11px;min-height:46px}
+textarea{min-height:70px;resize:vertical}
+button{padding:10px 12px;min-height:44px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:#1165c6;color:#fff;border:none;width:100%;font-size:17px;min-height:52px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.four label{font-size:12px;font-weight:bold;color:#435a70;text-align:center}
+.four input{text-align:center;padding:10px 4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:0;background:#f4f7fa}
+.seg button[aria-pressed=true]{background:#1165c6;color:#fff;border-color:#1165c6}
+.seg button.bad[aria-pressed=true]{background:#b3261e;border-color:#b3261e}
+.seg[data-seg=brake] button{flex:1 1 30%;font-size:14px;padding:8px 6px}
+.item{display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eef2f6}
+.item:first-of-type{border-top:none}
+.item span{font-size:15px}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.slot{position:relative;aspect-ratio:4/3;border:2px dashed #b7c6d4;border-radius:9px;background:#f7f9fb;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:#516880;padding:2px;overflow:hidden;cursor:pointer}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot.filled{border-style:solid;border-color:#1165c6}
+.slot b{position:absolute;left:3px;bottom:3px;background:rgba(16,44,76,.8);color:#fff;font-size:10px;padding:1px 4px;border-radius:4px}
+.concern{background:#fff5f4;border:1px solid #f1c9c5;border-radius:10px;padding:10px;margin-top:8px}
+.concern .x{float:right;background:none;border:none;color:#b3261e;min-height:auto;padding:2px 6px}
+.add{background:#f4f7fa;width:100%;margin-top:8px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#435a70;white-space:nowrap}
+.toggle input{width:22px;height:22px;min-height:auto}
+.script p{margin:0 0 10px;line-height:1.45}
+.script b{display:block;color:#1165c6;font-size:12px;letter-spacing:.5px}
+.issues{background:#fff7e0;border:1px solid #f2d27a;border-radius:10px;padding:10px 12px;font-size:14px;color:#5b4a12}
+.issues li{margin:3px 0}
+.bar{height:10px;background:#e2e9f0;border-radius:5px;overflow:hidden;margin:10px 0}
+.bar div{height:100%;width:0;background:#1165c6;transition:width .2s}
+#status{font-weight:bold;color:#185ba0}
+#err{color:#b3261e;font-weight:bold;white-space:pre-wrap}
+#stage{display:none}
+video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8px;background:#000}
+.stack{display:grid;gap:8px}
+.warn{background:#fff7e0;border:1px solid #f2d27a;border-radius:10px;padding:10px;font-size:14px;color:#5b4a12}
+dialog{border:none;border-radius:14px;padding:16px;max-width:340px;width:90%}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<header><span id="voiceBadge">Voice: idle</span><strong>Sewell Video MPI</strong><span id="storeLine">VERSION 3</span></header>
+<main>
+
+<section class="card">
+ <div class="head"><h2>Vehicle</h2></div>
+ <label class="f" for="dealer">Your store</label><select id="dealer"></select>
+ <div class="row">
+  <div><label class="f" for="tech">Technician first name</label><input id="tech" autocomplete="off"></div>
+  <div><label class="f" for="mode">Vehicle type</label><select id="mode"><option value="conv">Gas / diesel / hybrid</option><option value="bev">Battery electric (BEV)</option></select></div>
+ </div>
+ <div class="row">
+  <div><label class="f" for="vehicle">Year and model</label><input id="vehicle" placeholder="2022 F-150" autocomplete="off"></div>
+  <div><label class="f" for="miles">Mileage</label><input id="miles" inputmode="numeric" autocomplete="off"></div>
+ </div>
+ <p class="hint">No customer name, VIN, RO number or plate is needed. Everything stays on this phone.</p>
+</section>
+
+<div id="checks"></div>
+
+<section class="card">
+ <div class="head"><h2>Add an inspection point</h2></div>
+ <p class="hint">For anything this vehicle needs that is not listed above. It is spoken exactly as you write it.</p>
+ <div id="custom"></div>
+ <button class="add" id="addCustom">+ Add inspection point</button>
+</section>
+
+<section class="card">
+ <div class="head"><h2>Additional findings</h2></div>
+ <textarea id="additional" placeholder="Optional. Write it as you would say it to the guest."></textarea>
+ <div class="photos" id="additionalPhotos"></div>
+</section>
+
+<section class="card">
+ <div class="head"><h2>Script</h2></div>
+ <div id="issues"></div>
+ <div class="script" id="script"></div>
+ <label class="toggle" style="margin-top:6px"><input type="checkbox" id="reviewed"> I reviewed the script</label>
+</section>
+
+<section class="card">
+ <div class="head"><h2>Make the video</h2></div>
+ <div class="row">
+  <label class="toggle"><input type="checkbox" id="optWords" checked> Words on screen</label>
+  <label class="toggle"><input type="checkbox" id="optFade" checked> Fade between photos</label>
+ </div>
+ <label class="f" for="cardBg">Intro and closing background</label>
+ <select id="cardBg"><option value="#000000">Black</option><option value="#102c4c">Navy</option><option value="#ffffff">White</option></select>
+ <div style="margin-top:12px"><button class="primary" id="make" disabled>Make video</button></div>
+ <div class="bar"><div id="progress"></div></div>
+ <p id="status">Fill in the inspection to start.</p>
+ <p id="err"></p>
+ <canvas id="stage" width="1080" height="1920"></canvas>
+ <div id="out" hidden>
+  <video id="video" controls playsinline></video>
+  <div class="stack">
+   <button class="primary" id="saveVideo">Save video to phone</button>
+   <a id="dl" download><button style="width:100%">Download file instead</button></a>
+  </div>
+  <p class="warn">Upload it through the Tekion QR code on the RO, then delete the saved video from the phone (on iPhone also empty Recently Deleted). Then tap Finish and clear.</p>
+ </div>
+</section>
+
+<section class="card">
+ <div class="head"><h2>Inspection file</h2></div>
+ <div class="stack">
+  <button id="saveFile">Save inspection backup</button>
+  <button id="openFile">Open a saved inspection (version 2 or 3)</button>
+  <button id="finish" style="color:#b3261e">Finish and clear</button>
+ </div>
+ <p class="hint">The app also keeps your work on this phone while you go, in case the page reloads. Finish and clear removes it.</p>
+</section>
+
+</main>
+
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="libIn" accept="image/*" multiple hidden>
+<input type="file" id="fileIn" accept=".json,.html,.htm,application/json,text/html" hidden>
+<dialog id="photoMenu"><p id="photoMenuTitle" style="margin-top:0;font-weight:bold"></p><div class="stack"><button id="pmCam" class="primary">Take photo</button><button id="pmLib">Choose from library</button><button id="pmDel" style="color:#b3261e">Remove photo</button><button id="pmCancel">Cancel</button></div></dialog>
+
+<script type="module">
+import { DEALERS, closingLine } from '../engine/dealers.js?v=2';
+import { LAYOUTS, TIRE_RECS, BRAKE_STATUS, buildScript, sentencesOf } from '../engine/script.js?v=1';
+import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=1';
+
+const el = id => document.getElementById(id);
+const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
+const SAY = [
+ [/\bSewell\b/g, 'Sool'],
+ [/\b(F|E|Transit)[- ]?([1-9])50\b/gi, (m, l, d) => (l.length > 1 ? 'Transit' : l.toUpperCase()) + ' ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
+ [/\bMach-E\b/gi, 'Mach E'], [/\bBEV\b/g, 'B E V'], [/\bMPI\b/g, 'M P I'], [/\bBMW\b/g, 'B M W'], [/\bGMC\b/g, 'G M C']
+];
+const spoken = t => SAY.reduce((s, [re, rep]) => s.replace(re, rep), t);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ================= State =================
+// A photo is { id, blob, url }. Pictures for the video are decoded only while it is made.
+let insp;
+function blank(mode = 'conv') {
+ let tech = ''; try { tech = localStorage.getItem('mpi-tech') || ''; } catch {}
+ return { v: 3, mode, tech, vehicle: '', miles: '',
+  tires: { vals: ['', '', '', ''], photos: [null, null, null, null], wear: '', rec: '', concerns: [] },
+  brakes: { vals: ['', '', '', ''], photos: [null, null, null, null], status: '', concerns: [] },
+  sections: {}, custom: [], additional: { text: '', photos: [] } };
+}
+let nextId = 1;
+const newPhoto = blob => ({ id: nextId++, blob, url: URL.createObjectURL(blob) });
+
+// ================= Photos =================
+const MAX_EDGE = 1600;
+async function toJpeg(file) {
+ let bmp;
+ try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { bmp = await createImageBitmap(file); }
+ const k = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+ const c = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k));
+ c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+ bmp.close();
+ return c.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+}
+// A photo target is { get(): photo|null, set(photo|null), title, multi?: add(photo) }
+let target = null;
+function openPhotoMenu(t) {
+ target = t;
+ el('photoMenuTitle').textContent = t.title;
+ el('pmDel').hidden = !t.get();
+ el('photoMenu').showModal();
+}
+el('pmCam').onclick = () => { el('photoMenu').close(); el('camIn').click(); };
+el('pmLib').onclick = () => { el('photoMenu').close(); el('libIn').click(); };
+el('pmDel').onclick = () => { el('photoMenu').close(); const p = target.get(); if (p) URL.revokeObjectURL(p.url); target.set(null); changed(true); };
+el('pmCancel').onclick = () => el('photoMenu').close();
+async function takeFiles(input) {
+ const files = [...input.files]; input.value = '';
+ if (!files.length || !target) return;
+ status('Adding photo…');
+ try {
+  const first = newPhoto(await toJpeg(files[0]));
+  const old = target.get(); if (old) URL.revokeObjectURL(old.url);
+  target.set(first);
+  // Extra picks fill the following empty slots in the same group, in order.
+  for (const f of files.slice(1)) { if (!target.next) break; const t = target.next(); if (!t) break; t.set(newPhoto(await toJpeg(f))); }
+  status('');
+ } catch { status('Could not read that photo. Try JPEG or PNG.'); }
+ changed(true);
+}
+el('camIn').onchange = () => takeFiles(el('camIn'));
+el('libIn').onchange = () => takeFiles(el('libIn'));
+
+function slotHtml(key, label, photo) {
+ return '<div class="slot' + (photo ? ' filled' : '') + '" data-slot="' + key + '">' + (photo ? '<img alt="" src="' + photo.url + '">' : '+ ' + esc(label)) + (photo ? '<b>' + esc(label) + '</b>' : '') + '</div>';
+}
+// Slot registry: key -> target
+let slots = {};
+function slotFor(key, title, arr, index, groupKeys) {
+ slots[key] = {
+  title, get: () => arr[index] || null,
+  set: p => { if (p) arr[index] = p; else if (groupKeys === 'list') arr.splice(index, 1); else arr[index] = null; },
+  next: () => {
+   if (groupKeys === 'list') { const t = { set: p => arr.push(p) }; return t; }
+   const k = groupKeys && groupKeys.find(g => !slots[g].get());
+   return k ? slots[k] : null;
+  }
+ };
+}
+// A list of photos with an "add" tile: indexes 0..n-1 plus "add".
+function listPhotos(prefix, title, arr, max = 4) {
+ let html = '';
+ arr.forEach((p, i) => { slotFor(prefix + i, title, arr, i, 'list'); html += slotHtml(prefix + i, 'Photo ' + (i + 1), p); });
+ if (arr.length < max) {
+  slots[prefix + 'add'] = { title, get: () => null, set: p => { if (p) arr.push(p); }, next: () => ({ set: p => arr.length < max && arr.push(p) }) };
+  html += slotHtml(prefix + 'add', arr.length ? 'Add photo' : 'Photo', null);
+ }
+ return html;
+}
+
+// ================= UI build =================
+const POS = ['LF', 'RF', 'LR', 'RR'];
+function concernHtml(prefix, where, concerns) {
+ return concerns.map((c, i) => '<div class="concern"><button class="x" data-del="' + prefix + i + '">Remove</button><b style="font-size:13px;color:#b3261e">Concern ' + (i + 1) + '</b>'
+  + '<textarea data-ctext="' + prefix + i + '" placeholder="Write it for the guest, e.g. The rear pinion seal is leaking.">' + esc(c.text) + '</textarea>'
+  + '<div class="photos">' + listPhotos(prefix + i + 'p', where + ' concern ' + (i + 1), c.photos, 3) + '</div></div>').join('')
+  + '<button class="add" data-addc="' + prefix + '">+ Add concern with photo</button>';
+}
+const concernLists = {};
+function render() {
+ slots = {};
+ const m = insp.mode, t = insp.tires, b = insp.brakes;
+ let h = '';
+ // Tires
+ h += '<section class="card"><div class="head"><h2>Tires</h2></div><small>Tread depth in 32nds of an inch</small><div class="four">'
+  + POS.map((p, i) => '<label>' + p + '<input data-tv="' + i + '" inputmode="decimal" value="' + esc(t.vals[i]) + '"></label>').join('') + '</div>'
+  + '<div class="photos">' + POS.map((p, i) => { slotFor('t' + i, 'Tire ' + p, t.photos, i, POS.map((_, j) => 't' + j)); return slotHtml('t' + i, 'Tire ' + p, t.photos[i]); }).join('') + '</div>'
+  + '<label class="f">Wear</label><div class="seg" data-seg="wear">' + [['even', 'Even wear'], ['uneven', 'Uneven wear']].map(([v, l]) => '<button data-v="' + v + '" aria-pressed="' + (t.wear === v) + '"' + (v === 'uneven' ? ' class="bad"' : '') + '>' + l + '</button>').join('') + '</div>'
+  + (m === 'bev' ? '' : '<label class="f" for="trec">Recommendation</label><select id="trec">' + TIRE_RECS.map(r => '<option value="' + r[0] + '"' + (t.rec === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>')
+  + concernHtml('tc', 'Tires', t.concerns) + '</section>';
+ concernLists.tc = t.concerns;
+ // Brakes
+ h += '<section class="card"><div class="head"><h2>Brake pads (linings)</h2></div><small>Lining thickness in millimeters</small><div class="four">'
+  + POS.map((p, i) => '<label>' + p + '<input data-bv="' + i + '" inputmode="decimal" value="' + esc(b.vals[i]) + '"></label>').join('') + '</div>'
+  + '<div class="photos">' + POS.map((p, i) => { slotFor('b' + i, 'Brake ' + p, b.photos, i, POS.map((_, j) => 'b' + j)); return slotHtml('b' + i, 'Brake ' + p, b.photos[i]); }).join('') + '</div>'
+  + '<label class="f">Status</label><div class="seg" data-seg="brake">' + BRAKE_STATUS.map(r => '<button data-v="' + r[0] + '" aria-pressed="' + (b.status === r[0]) + '"' + (r[0].startsWith('replace') ? ' class="bad"' : '') + '>' + r[1] + '</button>').join('') + '</div>'
+  + concernHtml('bc', 'Brakes', b.concerns) + '</section>';
+ concernLists.bc = b.concerns;
+ // Checked sections
+ for (const def of LAYOUTS[m]) {
+  const st = insp.sections[def.id] ||= { include: true, items: {}, photos: [], concerns: [] };
+  const off = st.include === false;
+  h += '<section class="card' + (off ? ' off' : '') + '"><div class="head"><h2>' + esc(def.label) + '</h2><label class="toggle"><input type="checkbox" data-inc="' + def.id + '"' + (off ? '' : ' checked') + '> Include</label></div>';
+  if (!off) {
+   if (def.optional) h += '<label class="toggle" style="margin-bottom:6px"><input type="checkbox" data-ne="' + def.id + '"' + (st.notEquipped ? ' checked' : '') + '> Not equipped</label>';
+   if (!st.notEquipped) {
+    if (def.replace) h += '<div class="seg" data-seg="choice" data-sec="' + def.id + '" style="margin-bottom:6px">' + [['check', 'Check items'], ['replace', 'Dirty · replace']].map(([v, l]) => '<button data-v="' + v + '" aria-pressed="' + ((st.choice || 'check') === v) + '">' + l + '</button>').join('') + '</div>';
+    if (st.choice !== 'replace') h += def.items.map(([id, name]) => '<div class="item"><span>' + esc(name[0].toUpperCase() + name.slice(1)) + '</span><div class="seg" data-seg="item" data-sec="' + def.id + '" data-item="' + id + '">'
+     + '<button data-v="good" aria-pressed="' + (st.items[id] === 'good') + '">Good</button><button class="bad" data-v="concern" aria-pressed="' + (st.items[id] === 'concern') + '">Concern</button></div></div>').join('');
+    h += '<div class="photos">' + listPhotos('s_' + def.id + '_', def.label, st.photos, 4) + '</div>';
+    h += concernHtml('c_' + def.id + '_', def.label, st.concerns);
+    concernLists['c_' + def.id + '_'] = st.concerns;
+   }
+  }
+  h += '</section>';
+ }
+ el('checks').innerHTML = h;
+ // Custom points
+ el('custom').innerHTML = insp.custom.map((c, i) => '<div class="concern" style="background:#f4f8fc;border-color:#d4e2ef"><button class="x" data-delcustom="' + i + '">Remove</button>'
+  + '<input data-ctitle="' + i + '" placeholder="Name, e.g. Cabin air filter" value="' + esc(c.title) + '">'
+  + '<textarea data-cpoint="' + i + '" placeholder="What the guest should hear, e.g. Your cabin air filter is dirty and we recommend replacing it.">' + esc(c.text) + '</textarea>'
+  + '<div class="photos">' + listPhotos('cp' + i + '_', (c.title || 'Added point'), c.photos, 3) + '</div></div>').join('');
+ el('additionalPhotos').innerHTML = listPhotos('ad_', 'Additional findings', insp.additional.photos, 3);
+ // header values
+ el('tech').value = insp.tech; el('vehicle').value = insp.vehicle; el('miles').value = insp.miles; el('mode').value = insp.mode; el('additional').value = insp.additional.text;
+ updateScript();
+}
+
+// ================= Events =================
+document.addEventListener('click', e => {
+ const s = e.target.closest('[data-slot]');
+ if (s) { const t = slots[s.dataset.slot]; if (t) openPhotoMenu(t); return; }
+ const segBtn = e.target.closest('.seg button');
+ if (segBtn) {
+  const seg = segBtn.parentElement, v = segBtn.dataset.v, kind = seg.dataset.seg;
+  if (kind === 'wear') insp.tires.wear = insp.tires.wear === v ? '' : v;
+  if (kind === 'brake') insp.brakes.status = insp.brakes.status === v ? '' : v;
+  if (kind === 'item') { const st = insp.sections[seg.dataset.sec]; st.items[seg.dataset.item] = st.items[seg.dataset.item] === v ? undefined : v; }
+  if (kind === 'choice') insp.sections[seg.dataset.sec].choice = v;
+  changed(true); return;
+ }
+ const addc = e.target.closest('[data-addc]');
+ if (addc) { concernLists[addc.dataset.addc].push({ text: '', photos: [] }); changed(true); return; }
+ const del = e.target.closest('[data-del]');
+ if (del) {
+  const key = del.dataset.del, pre = key.replace(/\d+$/, ''), i = +key.match(/\d+$/)[0];
+  if (confirm('Remove this concern and its photos?')) { concernLists[pre].splice(i, 1)[0].photos.forEach(p => p && URL.revokeObjectURL(p.url)); changed(true); }
+  return;
+ }
+ const dc = e.target.closest('[data-delcustom]');
+ if (dc && confirm('Remove this inspection point?')) { insp.custom.splice(+dc.dataset.delcustom, 1); changed(true); }
+});
+document.addEventListener('input', e => {
+ const d = e.target.dataset;
+ if (d.tv) insp.tires.vals[+d.tv] = e.target.value;
+ else if (d.bv) insp.brakes.vals[+d.bv] = e.target.value;
+ else if (d.ctext) { const pre = d.ctext.replace(/\d+$/, ''), i = +d.ctext.match(/\d+$/)[0]; concernLists[pre][i].text = e.target.value; }
+ else if (d.ctitle) insp.custom[+d.ctitle].title = e.target.value;
+ else if (d.cpoint) insp.custom[+d.cpoint].text = e.target.value;
+ else if (e.target.id === 'tech') { insp.tech = e.target.value; try { localStorage.setItem('mpi-tech', insp.tech); } catch {} }
+ else if (e.target.id === 'vehicle') insp.vehicle = e.target.value;
+ else if (e.target.id === 'miles') insp.miles = e.target.value;
+ else if (e.target.id === 'additional') insp.additional.text = e.target.value;
+ else return;
+ changed(false);
+});
+document.addEventListener('change', e => {
+ const d = e.target.dataset;
+ if (e.target.id === 'trec') insp.tires.rec = e.target.value;
+ else if (d.inc) insp.sections[d.inc].include = e.target.checked;
+ else if (d.ne) insp.sections[d.ne].notEquipped = e.target.checked;
+ else return;
+ changed(true);
+});
+el('mode').onchange = () => {
+ const next = el('mode').value;
+ const entered = Object.values(insp.sections).some(s => Object.keys(s.items || {}).length || (s.photos || []).length || (s.concerns || []).length);
+ if (entered && !confirm('Changing vehicle type clears the checked sections below tires and brakes. Continue?')) { el('mode').value = insp.mode; return; }
+ insp.mode = next; insp.sections = {}; if (next === 'bev') insp.tires.rec = '';
+ changed(true);
+};
+el('addCustom').onclick = () => { insp.custom.push({ title: '', text: '', photos: [] }); changed(true); };
+
+// Store and options (remembered on this phone)
+el('dealer').innerHTML = DEALERS.map(d => '<option value="' + d.id + '">' + esc(d.name) + '</option>').join('');
+try { const s = localStorage.getItem('mpi-dealer'); if (s && DEALERS.some(d => d.id === s)) el('dealer').value = s; const bg = localStorage.getItem('mpi-cardbg'); if (bg) el('cardBg').value = bg; } catch {}
+const dealer = () => DEALERS.find(d => d.id === el('dealer').value) || DEALERS[0];
+el('dealer').onchange = () => { try { localStorage.setItem('mpi-dealer', el('dealer').value); } catch {} el('storeLine').textContent = dealer().name.toUpperCase(); updateScript(); };
+el('cardBg').onchange = () => { try { localStorage.setItem('mpi-cardbg', el('cardBg').value); } catch {} };
+el('storeLine').textContent = dealer().name.toUpperCase();
+el('reviewed').onchange = updateButtons;
+
+// ================= Script =================
+let script = { sections: [], issues: [] };
+function updateScript() {
+ script = buildScript(insp, dealer(), closingLine);
+ el('issues').innerHTML = script.issues.length ? '<div class="issues"><b>Before the video can be made:</b><ul>' + script.issues.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>' : '';
+ el('script').innerHTML = script.sections.map(s => '<p><b>' + esc(s.label.toUpperCase()) + '</b>' + esc(s.sentences.map(x => x.text).join(' ')) + '</p>').join('');
+ el('reviewed').checked = false;
+ updateButtons();
+ queueVoice();
+}
+function updateButtons() { el('make').disabled = busy || script.issues.length > 0 || !el('reviewed').checked; }
+let renderTimer = null, saveTimer = null;
+function changed(rebuild) {
+ if (rebuild) render(); else { clearTimeout(renderTimer); renderTimer = setTimeout(updateScript, 400); }
+ clearTimeout(saveTimer); saveTimer = setTimeout(autosave, 800);
+}
+function status(t) { el('status').textContent = t; }
+
+// ================= Voice: voiced in the background as sections are finished =================
+const voiceCache = new Map(); // key -> { samples, lengths }
+const keyOf = sents => sents.map(spoken).join('\n');
+let worker = null, queue = [], working = null, voiceTimer = null, waiters = [];
+function queueVoice() {
+ clearTimeout(voiceTimer);
+ voiceTimer = setTimeout(() => {
+  const needed = script.sections.map(s => s.sentences.map(x => x.text)).filter(s => !voiceCache.has(keyOf(s)));
+  queue = needed.filter(s => !working || keyOf(s) !== working.key);
+  pump();
+ }, 2500);
+}
+function badge() {
+ const total = script.sections.length, ready = script.sections.filter(s => voiceCache.has(keyOf(s.sentences.map(x => x.text)))).length;
+ el('voiceBadge').textContent = total ? 'Voice ' + ready + '/' + total + (working ? ' …' : '') : 'Voice: idle';
+}
+function pump() {
+ badge();
+ if (working || !queue.length) { if (!working) waiters.splice(0).forEach(r => r()); return; }
+ const sents = queue.shift(), key = keyOf(sents);
+ if (voiceCache.has(key)) return pump();
+ if (!worker) {
+  worker = new Worker('../engine/voice-worker.js?v=2', { type: 'module' });
+  worker.onerror = e => { working = null; el('err').textContent = 'Voice engine stopped: ' + (e.message || 'unknown error'); pump(); };
+ }
+ working = { key };
+ worker.onmessage = ({ data }) => {
+  if (data.type === 'download') status('Downloading voice engine (one time)… ' + (data.loaded / 1048576).toFixed(0) + ' of ' + (data.total / 1048576).toFixed(0) + ' MB');
+  if (data.type === 'audio') voiceCache.set(key, { samples: data.samples, lengths: data.sentenceLengths });
+  if (data.type === 'error') { el('err').textContent = 'Voice: ' + data.message; working = null; pump(); }
+  if (data.type === 'done') { working = null; pump(); }
+ };
+ worker.postMessage({ sections: [sents.map(spoken)], voice: VOICE.voice, speed: VOICE.speed, kind: VOICE.kind, blend: VOICE.blend });
+ badge();
+}
+async function voiceAll(onProgress) {
+ const all = script.sections.map(s => s.sentences.map(x => x.text));
+ queue = all.filter(s => !voiceCache.has(keyOf(s)));
+ pump();
+ while (all.some(s => !voiceCache.has(keyOf(s)))) {
+  const ready = all.filter(s => voiceCache.has(keyOf(s))).length;
+  onProgress(ready / all.length);
+  await new Promise(r => { waiters.push(r); setTimeout(r, 1000); });
+  if (!working && queue.length === 0 && all.some(s => !voiceCache.has(keyOf(s)))) { queue = all.filter(s => !voiceCache.has(keyOf(s))); pump(); }
+ }
+ return all.map(s => voiceCache.get(keyOf(s)));
+}
+
+// ================= Make video =================
+let busy = false, video = null, audioCtx = null;
+el('make').onclick = async () => {
+ busy = true; updateButtons();
+ el('err').textContent = ''; el('out').hidden = true;
+ try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 }); audioCtx.resume(); } catch {}
+ let lock = null; try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+ const t0 = performance.now();
+ const opened = [];
+ try {
+  status('Step 1 of 2: finishing the narration…');
+  const voiced = await voiceAll(p => { el('progress').style.width = Math.round(p * 100) + '%'; status('Step 1 of 2: finishing the narration… ' + Math.round(p * 100) + '%'); });
+  const voiceWait = (performance.now() - t0) / 1000;
+  status('Step 2 of 2: building the video…');
+  await loadBrand();
+  const card = await makeCard({ storeName: dealer().name, background: el('cardBg').value });
+  const pics = new Map();
+  const pic = async p => { if (!pics.has(p.id)) { const b = await createImageBitmap(p.blob); pics.set(p.id, b); opened.push(b); } return pics.get(p.id); };
+  const secs = [];
+  for (const s of script.sections) {
+   const photos = []; for (const p of s.photos) photos.push(await pic(p));
+   const sentences = [];
+   for (const x of s.sentences) { const ps = x.photos ? await Promise.all(x.photos.map(pic)) : null; sentences.push({ text: x.text, photos: ps, group: x.group }); }
+   secs.push({ card: !!s.card, photos, sentences });
+  }
+  const tl = buildTimeline(secs, voiced.map(v => v.samples), voiced.map(v => v.lengths), card);
+  const audio = mixAudio(tl, voiced.map(v => v.samples));
+  const opts = { card, fade: el('optFade').checked, words: el('optWords').checked };
+  const t1 = performance.now();
+  const prog = p => el('progress').style.width = Math.round(p * 100) + '%';
+  let res = null;
+  const codec = await webCodecsCodec();
+  if (codec) { try { res = await encodeWebCodecs(el('stage'), tl, audio, codec, opts, prog); } catch (e) { console.warn(e); } }
+  if (!res) { status('Step 2 of 2: recording the video in real time… keep this screen open.'); res = await encodeRecorder(el('stage'), tl, audio, audioCtx, opts, prog); }
+  if (video) URL.revokeObjectURL(video.url);
+  const ext = /mp4/.test(res.blob.type) ? 'mp4' : 'webm';
+  const name = 'MPI-' + (insp.vehicle || 'vehicle').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+  video = { blob: res.blob, url: URL.createObjectURL(res.blob), name };
+  el('video').src = video.url; el('dl').href = video.url; el('dl').download = name;
+  el('out').hidden = false; el('progress').style.width = '100%';
+  status('Done: ' + tl.total.toFixed(0) + ' s video. Waited ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s (narration ' + voiceWait.toFixed(0) + ' s, video ' + ((performance.now() - t1) / 1000).toFixed(0) + ' s, ' + res.method + ').');
+  if (ext !== 'mp4') el('err').textContent = 'This phone made a WebM file. Tekion may not accept it.';
+ } catch (e) {
+  status('Stopped.'); el('err').textContent = 'Error: ' + (e && e.message ? e.message : e);
+ } finally {
+  opened.forEach(b => b.close());
+  busy = false; updateButtons();
+  try { await lock?.release(); } catch {}
+ }
+};
+el('saveVideo').onclick = async () => {
+ if (!video) return;
+ const file = new File([video.blob], video.name, { type: video.blob.type });
+ if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+ el('dl').click();
+};
+
+// ================= Save, open, autosave, clear =================
+const toData = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+const fromData = async url => (await fetch(url)).blob();
+async function mapPhotos(obj, fn) {
+ if (Array.isArray(obj)) { const out = []; for (const x of obj) out.push(await mapPhotos(x, fn)); return out; }
+ if (obj && typeof obj === 'object') {
+  if ('blob' in obj && 'url' in obj) return fn(obj);
+  if ('__photo' in obj) return fn(obj);
+  const out = {}; for (const [k, v] of Object.entries(obj)) out[k] = await mapPhotos(v, fn); return out;
+ }
+ return obj;
+}
+el('saveFile').onclick = async () => {
+ const data = await mapPhotos(insp, async p => ({ __photo: await toData(p.blob) }));
+ const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+ const name = 'MPI-backup-' + (insp.vehicle || 'vehicle').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '-') + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json';
+ const file = new File([blob], name, { type: 'application/json' });
+ if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+el('openFile').onclick = () => el('fileIn').click();
+el('fileIn').onchange = async () => {
+ const f = el('fileIn').files[0]; el('fileIn').value = '';
+ if (!f) return;
+ try {
+  const text = await f.text();
+  let loaded;
+  if (/^\s*\{/.test(text)) {
+   const data = JSON.parse(text);
+   if (data.v !== 3) throw Error('not v3');
+   loaded = await mapPhotos(data, async p => p.__photo ? newPhoto(await fromData(p.__photo)) : null);
+  } else loaded = await fromV2(text);
+  if (!confirm('Replace the current inspection with this saved copy?')) return;
+  clearPhotos(); insp = loaded; changed(true); status('Inspection opened. Check every section before making the video.');
+ } catch (e) { console.warn(e); alert('That file is not a saved MPI inspection (version 2 or 3).'); }
+};
+// Version 2 saved inspections (HTML with a snapshot). Customer names are not carried over.
+async function fromV2(html) {
+ const m = html.match(/<script id="snapshot" type="application\/json">([\s\S]*?)<\/script>/);
+ const d = JSON.parse(m[1]);
+ if (!d.fields || !d.state || !Array.isArray(d.pictures)) throw Error('bad v2');
+ const mode = d.mode === 'ev' ? 'bev' : 'conv';
+ const out = blank(mode), f = d.fields, st = d.state;
+ const legacyEv = ['t', 'b', 'rotor', 'front', 'rear', 'leaks', 'pack', 'cool', 'health', 'condition', 'connections', 'fw', 'rw'];
+ const ids = d.areaIds || (mode === 'bev' && d.pictures.length === legacyEv.length ? legacyEv : (mode === 'bev' ? ['t', 'b', 'front', 'rear', 'leaks', 'pack', 'cool', 'fw', 'rw'] : ['t', 'b', 's', 'r', 'e', 'f', 'a', 'w']));
+ const pics = {};
+ for (let i = 0; i < ids.length; i++) { const list = []; for (const src of d.pictures[i] || []) list.push(src ? newPhoto(await fromData(src)) : null); pics[ids[i]] = list; }
+ out.tech = f.tech || out.tech; out.vehicle = f.vehicle || ''; out.miles = f.miles || '';
+ out.tires.vals = [0, 1, 2, 3].map(i => f['t' + i] || ''); out.brakes.vals = [0, 1, 2, 3].map(i => f['b' + i] || '');
+ out.tires.photos = [0, 1, 2, 3].map(i => (pics.t || [])[i] || null); out.brakes.photos = [0, 1, 2, 3].map(i => (pics.b || [])[i] || null);
+ out.tires.wear = st.t === 0 ? 'even' : st.t === 1 ? 'uneven' : '';
+ if (f.tnote) out.tires.concerns.push({ text: f.tnote, photos: [] });
+ const trec = { 'Rotate tires': 'rotate', 'Rotate next service': 'rotate-next', 'Check alignment': 'align', 'Rotate and check alignment': 'rotate-align', 'Replace front tires': 'replace-front', 'Replace rear tires': 'replace-rear', 'Replace all four tires': 'replace-all' };
+ out.tires.rec = mode === 'bev' ? '' : (trec[f.trec] || '');
+ const brec = f.brec || '';
+ out.brakes.status = /front and rear|all/i.test(brec) ? 'replace-all' : /front/i.test(brec) ? 'replace-front' : /rear/i.test(brec) ? 'replace-rear' : st.b === 0 ? 'ok' : st.b === 1 ? 'monitor' : '';
+ if (f.bnote) out.brakes.concerns.push({ text: f.bnote, photos: [] });
+ // Section mapping. Version 2 conventional front/rear checks covered the suspension only, so only that item is marked.
+ const map = mode === 'bev'
+  ? { front: ['front', ['susp', 'lines', 'steer']], rear: ['rear', ['susp', 'shocks', 'lines']], leaks: ['leaks', ['leaks']], pack: ['hv', ['case']], cool: ['cool', ['cool']], fw: ['wipers', ['blades']], rw: ['rwiper', ['blade']] }
+  : { s: ['front', ['susp']], r: ['rear', ['susp']], e: ['leaks', ['leaks']], f: ['fluids', ['levels']], a: ['air', ['filter']], w: ['wipers', ['blades']] };
+ for (const [old, [id, items]] of Object.entries(map)) {
+  const s = out.sections[id] = { include: true, items: {}, photos: (pics[old] || []).filter(Boolean), concerns: [] };
+  const c = st[old], note = f[old + 'note'];
+  if (id === 'rwiper' && c === 2) { s.notEquipped = true; continue; }
+  if (id === 'air' && c === 1) { s.choice = 'replace'; continue; }
+  if (c === 0) items.forEach(i => s.items[i] = 'good');
+  else if (c !== undefined && c !== null) { items.forEach(i => s.items[i] = 'concern'); if (note) s.concerns.push({ text: note, photos: [] }); }
+ }
+ out.additional.text = f.extra || '';
+ return out;
+}
+// Autosave to this phone only (IndexedDB), so a reload does not lose work.
+const DB = () => new Promise((res, rej) => { const r = indexedDB.open('sewell-mpi', 1); r.onupgradeneeded = () => r.result.createObjectStore('work'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function dbDo(mode, fn) { const db = await DB(); return new Promise((res, rej) => { const tx = db.transaction('work', mode); const out = fn(tx.objectStore('work')); tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error); }); }
+async function autosave() { try { const data = await mapPhotos(insp, async p => ({ __photo: true, blob: p.blob })); await dbDo('readwrite', s => s.put(data, 'current')); } catch (e) { console.warn('autosave', e); } }
+async function restore() {
+ try {
+  const data = await dbDo('readonly', s => s.get('current'));
+  if (!data || data.v !== 3) return false;
+  const has = JSON.stringify(data).length > 600 || data.vehicle || data.miles;
+  if (!has || !confirm('Continue the inspection that was in progress on this phone?')) return false;
+  insp = await mapPhotos(data, async p => p.blob ? newPhoto(p.blob) : null);
+  return true;
+ } catch { return false; }
+}
+function clearPhotos() { mapPhotos(insp, async p => { if (p.url) URL.revokeObjectURL(p.url); return null; }); }
+el('finish').onclick = async () => {
+ if (!confirm('Clear this inspection, its photos and the video from the app? Delete any saved video or backup from the phone yourself.')) return;
+ clearPhotos();
+ if (video) { URL.revokeObjectURL(video.url); video = null; }
+ el('video').removeAttribute('src'); el('video').load(); el('out').hidden = true;
+ try { await dbDo('readwrite', s => s.delete('current')); } catch {}
+ insp = blank(insp.mode); voiceCache.clear(); changed(true);
+ status('Cleared. Remember to delete the saved video from the phone after the Tekion upload.');
+};
+
+// ================= Start =================
+insp = blank();
+if (!(await restore())) insp = blank();
+render();
+window.__mpi = { get insp() { return insp; }, set insp(v) { insp = v; }, render, script: () => script, voiceCache, fromV2, newPhoto };
+</script>
+</body>
+</html>
