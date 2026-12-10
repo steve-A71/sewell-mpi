@@ -350,7 +350,7 @@ el('mode').onchange = () => {
 };
 el('addCustom').onclick = () => { insp.custom.push({ title: '', text: '', photos: [] }); changed(true); };
 // Ready-made points: wording approved by Steve; the technician still adds the photo.
-const WASH = 'Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This lets our technicians reach the parts and complete the work correctly. Thank you for your understanding.';
+const WASH = 'Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This allows our technicians to diagnose correctly and avoid repeat diagnoses. Thank you for your understanding.';
 el('addWash').onclick = () => { insp.custom.push({ title: 'Wash required before repair', text: WASH, photos: [] }); changed(true); };
 
 // Store and options (remembered on this phone)
