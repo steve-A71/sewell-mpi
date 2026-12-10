@@ -62,7 +62,7 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
 
 <section>
 <h2>2. Intro and closing card</h2>
-<p><small>Shown during the greeting and the closing instead of a plain black screen. Use the dealership's official logo files (PNG with a transparent background works best). Files stay on this phone.</small></p>
+<p><small>Shown during the greeting and the closing. The Sewell Family of Companies logo and tree are built in; the buttons let you try other logo files from this phone.</small></p>
 <div class="row"><button id="pickMain">Main logo (center)</button><button id="pickCorner">Corner logo (right of the name)</button></div>
 <input id="mainFile" type="file" accept="image/*" hidden><input id="cornerFile" type="file" accept="image/*" hidden>
 <div class="row"><label for="cornerText">Corner name</label><input id="cornerText" value="Sewell Ford Lincoln" style="flex:1"></div>
@@ -210,6 +210,13 @@ await useSamples();
 
 // ---------- Intro and closing card ----------
 let mainLogo = null, cornerLogo = null, CARD = null;
+// Built-in Sewell artwork (dark ink for a white background, light ink for black or navy).
+const BRAND = {};
+async function loadBrand() {
+ const get = async f => { try { return await createImageBitmap(await (await fetch('../brand/sewell/' + f)).blob()); } catch { return null; } };
+ [BRAND.mainDark, BRAND.mainLight, BRAND.treeDark, BRAND.treeLight] = await Promise.all(['sewell-family-dark.png', 'sewell-family-light.png', 'tree-dark.png', 'tree-light.png'].map(get));
+}
+await loadBrand();
 async function loadLogo(file) {
  let b; try { b = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { b = await createImageBitmap(file); }
  return b;
@@ -218,14 +225,16 @@ function fit(img, maxW, maxH) { const k = Math.min(maxW / img.width, maxH / img.
 async function makeCard() {
  const c = new OffscreenCanvas(1080, 1920), x = c.getContext('2d');
  const bg = el('cardBg').value, dark = bg !== '#ffffff';
+ const main = mainLogo || (dark ? BRAND.mainLight : BRAND.mainDark);
+ const corner = cornerLogo || (dark ? BRAND.treeLight : BRAND.treeDark);
  x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
- if (mainLogo) { const [w, h] = fit(mainLogo, 820, 700); x.drawImage(mainLogo, (1080 - w) / 2, (1920 - h) / 2 - 80, w, h); }
+ if (main) { const [w, h] = fit(main, 820, 700); x.drawImage(main, (1080 - w) / 2, (1920 - h) / 2 - 80, w, h); }
  // Corner: name text, with the corner logo to its right, both in the lower-right corner.
  const margin = 64, base = 1920 - margin, logoH = 130;
  let right = 1080 - margin;
- if (cornerLogo) { const [w, h] = fit(cornerLogo, 220, logoH); x.drawImage(cornerLogo, right - w, base - h, w, h); right -= w + 28; }
+ if (corner) { const [w, h] = fit(corner, 220, logoH); x.drawImage(corner, right - w, base - h, w, h); right -= w + 28; }
  const name = el('cornerText').value.trim();
- if (name) { x.fillStyle = dark ? '#ffffff' : '#102c4c'; x.font = 'bold 48px Arial'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(name, right, base - (cornerLogo ? logoH / 2 - 16 : 8)); }
+ if (name) { x.fillStyle = dark ? '#ffffff' : '#102c4c'; x.font = 'bold 48px Arial'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(name, right, base - (corner ? logoH / 2 - 16 : 8)); }
  CARD && CARD.close && CARD.close();
  CARD = await createImageBitmap(c);
  const pv = el('cardPreview').getContext('2d'); pv.clearRect(0, 0, 1080, 1920); pv.drawImage(CARD, 0, 0);
