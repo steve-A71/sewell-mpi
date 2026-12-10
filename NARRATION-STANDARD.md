@@ -46,10 +46,9 @@ When an item has a concern, the good items in that section are still named in on
 
 | Point | Spoken | Locked |
 |---|---|---|
-| Wash required before repair, Sewell Fleet Management vehicle | "Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This allows our technicians to diagnose correctly and avoid repeat diagnoses. Thank you for your understanding." | 2026-12-10 (approved by Steve; pending his listen) |
-| Wash required before repair, other guests | Same first two sentences, ending "Your service advisor will go over the wash with you." | Proposed, awaiting Steve |
+| Wash required before repair (Sewell Fleet Management vehicles only) | "Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This allows our technicians to diagnose correctly and avoid repeat diagnoses. Thank you for your understanding." | 2026-12-10 (approved by Steve; pending his listen) |
 
-One "Wash required before repair" button for every vehicle. The "Sewell Fleet Management vehicle" checkbox (Sewell Family of Companies subsidiary) picks which version is spoken, and switches an unedited wash point if the box is changed afterward. The technician adds a photo of the mud or debris; the wording can be edited per vehicle.
+Only Sewell Fleet Management vehicles (Sewell Family of Companies subsidiary) get the wash point and its photo in the video. For all other guests the wash is a line item on the RO and is not mentioned in the video. The button appears only when the vehicle is marked "Sewell Fleet Management vehicle"; the video is blocked if a wash point is left on a vehicle that is not marked.
 
 ## Grouped readings (tires and brake linings)
 

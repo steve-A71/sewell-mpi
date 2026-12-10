@@ -145,6 +145,7 @@ export function buildScript(insp, dealer, closingLine) {
  // Inspection points the technician added for this vehicle
  (insp.custom || []).forEach((c, i) => {
   const where = clean(c.title) || 'Added point ' + (i + 1);
+  if ((c.preset === 'wash' || c.fleetOnly) && !insp.fleet) { issues.push(where + ': only for Sewell Fleet Management vehicles. Remove it or mark the vehicle as Fleet Management.'); return; }
   if (!clean(c.text)) { issues.push(where + ': add your wording.'); return; }
   if (!(c.photos || []).length) { issues.push(where + ': add a photo.'); return; }
   out.push({ id: 'custom' + i, label: where, photos: c.photos, sentences: sentencesOf(sentence(c.text)).map(text => ({ text })) });
