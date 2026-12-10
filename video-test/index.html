@@ -236,7 +236,7 @@ async function makeCard() {
  const main = mainLogo || (dark ? BRAND.mainLight : BRAND.mainDark);
  const corner = cornerLogo || (dark ? BRAND.treeLight : BRAND.treeDark);
  x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
- if (main) { const [w, h] = fit(main, 820, 700); x.drawImage(main, (1080 - w) / 2, (1920 - h) / 2 - 80, w, h); }
+ if (main) { const [w, h] = fit(main, 820, 300); x.drawImage(main, (1080 - w) / 2, 150, w, h); } // top center, leaving the middle clear
  // Corner: name text, with the corner logo to its right, both in the lower-right corner.
  const margin = 64, base = 1920 - margin, logoH = 130;
  let right = 1080 - margin;
