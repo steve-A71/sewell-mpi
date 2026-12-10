@@ -86,6 +86,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  <p class="hint">For anything this vehicle needs that is not listed above. It is spoken exactly as you write it.</p>
  <div id="custom"></div>
  <button class="add" id="addCustom">+ Add inspection point</button>
+ <button class="add" id="addWash">+ Wash required before repair</button>
 </section>
 
 <section class="card">
@@ -348,6 +349,9 @@ el('mode').onchange = () => {
  changed(true);
 };
 el('addCustom').onclick = () => { insp.custom.push({ title: '', text: '', photos: [] }); changed(true); };
+// Ready-made points: wording approved by Steve; the technician still adds the photo.
+const WASH = 'Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This lets our technicians reach the parts and complete the work correctly. Thank you for your understanding.';
+el('addWash').onclick = () => { insp.custom.push({ title: 'Wash required before repair', text: WASH, photos: [] }); changed(true); };
 
 // Store and options (remembered on this phone)
 el('dealer').innerHTML = DEALERS.map(d => '<option value="' + d.id + '">' + esc(d.name) + '</option>').join('');

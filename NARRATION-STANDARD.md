@@ -42,6 +42,14 @@ Conventional and BEV check the same safety items. Each item has its own checkbox
 
 When an item has a concern, the good items in that section are still named in one sentence (for example "Your rear suspension and shocks or struts are in good condition."), followed by each concern. Each concern needs the technician's own wording and at least one photo of the concern, for example "The rear pinion seal is leaking." with a photo of the leak, or "The left rear axle seal is leaking." with its photo. The app speaks the technician's wording as written (first letter capitalized, period added) and shows the concern photo while that sentence is spoken. The app never writes or changes the substance of a concern; a concern without wording or a photo cannot be added to the video.
 
+## Ready-made inspection points
+
+| Point | Spoken | Locked |
+|---|---|---|
+| Wash required before repair | "Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This lets our technicians reach the parts and complete the work correctly. Thank you for your understanding." | 2026-12-10 (opening approved by Steve; rest pending his listen) |
+
+The technician adds a photo of the mud or debris; the wording can be edited per vehicle.
+
 ## Grouped readings (tires and brake linings)
 
 Readings are grouped by axle; the simplest true sentence is used. Brake linings follow the same rules with "linings" in place of "tires".
