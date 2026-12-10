@@ -1,5 +1,21 @@
 // Runs the voice engine off the main thread so the page stays responsive.
 let lib = null;
+
+// Each sentence comes back with about 0.4 s of silence in front and 0.5 s behind,
+// which stacks to roughly a second of dead air between sentences. Trim to a natural gap.
+const KEEP = 0.12; // seconds of silence kept at each end of a sentence
+function trim(samples, rate) {
+ const win = Math.round(rate * 0.01);
+ let first = -1, last = -1;
+ for (let i = 0; i + win <= samples.length; i += win) {
+  let e = 0;
+  for (let j = i; j < i + win; j++) e += samples[j] * samples[j];
+  if (Math.sqrt(e / win) > 0.01) { if (first < 0) first = i; last = i + win; }
+ }
+ if (first < 0) return samples;
+ const keep = Math.round(KEEP * rate);
+ return samples.subarray(Math.max(0, first - keep), Math.min(samples.length, last + keep));
+}
 const engines = {};
 
 async function getEngine(kind) {
@@ -36,7 +52,7 @@ onmessage = async ({ data }) => {
    splitter.push(text);
    splitter.close();
    const parts = [];
-   for await (const { audio } of engine.tts.stream(splitter, { voice, speed })) parts.push(audio.audio);
+   for await (const { audio } of engine.tts.stream(splitter, { voice, speed })) parts.push(trim(audio.audio, audio.sampling_rate));
    const length = parts.reduce((n, p) => n + p.length, 0);
    const samples = new Float32Array(length);
    let offset = 0;
