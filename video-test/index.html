@@ -56,17 +56,27 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
  <button id="reset">Use sample photos</button>
  <input id="files" type="file" accept="image/*" multiple hidden>
 </div>
-<p><small>Photos fill the 13 slots in order: tires LF, RF, LR, RR; brakes LF, RF, LR, RR; front suspension; rear suspension; leaks; air filter; wipers. The greeting and closing play over a black screen.</small></p>
+<p><small>Photos fill the 13 slots in order: tires LF, RF, LR, RR; brakes LF, RF, LR, RR; front suspension; rear suspension; leaks; air filter; wipers. The greeting and closing play over the intro and closing card.</small></p>
 <div class="thumbs" id="thumbs"></div>
 </section>
 
 <section>
-<h2>2. Script</h2>
+<h2>2. Intro and closing card</h2>
+<p><small>Shown during the greeting and the closing instead of a plain black screen. Use the dealership's official logo files (PNG with a transparent background works best). Files stay on this phone.</small></p>
+<div class="row"><button id="pickMain">Main logo (center)</button><button id="pickCorner">Corner logo (right of the name)</button></div>
+<input id="mainFile" type="file" accept="image/*" hidden><input id="cornerFile" type="file" accept="image/*" hidden>
+<div class="row"><label for="cornerText">Corner name</label><input id="cornerText" value="Sewell Ford Lincoln" style="flex:1"></div>
+<div class="row"><label for="cardBg">Background</label><select id="cardBg" style="flex:1"><option value="#000000">Black</option><option value="#ffffff">White</option><option value="#102c4c">Navy</option></select></div>
+<canvas id="cardPreview" width="1080" height="1920" style="display:block;width:135px;height:240px;margin:8px auto;border:1px solid #dae3eb;border-radius:6px"></canvas>
+</section>
+
+<section>
+<h2>3. Script</h2>
 <div class="script" id="script"></div>
 </section>
 
 <section>
-<h2>3. Make the video</h2>
+<h2>4. Make the video</h2>
 <div class="row">
  <label><input type="checkbox" id="fade" checked> Fade between photos (0.3 s)</label>
 </div>
@@ -79,7 +89,7 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
 </section>
 
 <section id="out" hidden>
-<h2>4. Save, upload, delete</h2>
+<h2>5. Save, upload, delete</h2>
 <video id="video" controls playsinline></video>
 <div class="actions">
  <button class="primary" id="save">Save to phone</button>
@@ -90,7 +100,7 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
 </section>
 
 <section>
-<h2>5. Results on this phone</h2>
+<h2>6. Results on this phone</h2>
 <div class="kv" id="results"><b>Status</b><span>No run yet</span></div>
 <div class="row"><button id="copy" disabled>Copy results to send back</button></div>
 <p id="copied"></p>
@@ -140,7 +150,7 @@ function buildSections() {
  ];
 }
 function showScript() {
- el('script').innerHTML = buildSections().map(s => '<p><b>' + s.label + (s.slots.length ? ' · ' + s.slots.length + ' photo' + (s.slots.length > 1 ? 's' : '') : ' · black screen') + '</b>' + s.text + '</p>').join('');
+ el('script').innerHTML = buildSections().map(s => '<p><b>' + s.label + (s.slots.length ? ' · ' + s.slots.length + ' photo' + (s.slots.length > 1 ? 's' : '') : ' · intro / closing card') + '</b>' + s.text + '</p>').join('');
 }
 ['t', 'b'].forEach(p => [0, 1, 2, 3].forEach(i => el(p + i).addEventListener('input', showScript)));
 showScript();
@@ -198,6 +208,36 @@ el('files').onchange = async () => {
 };
 await useSamples();
 
+// ---------- Intro and closing card ----------
+let mainLogo = null, cornerLogo = null, CARD = null;
+async function loadLogo(file) {
+ let b; try { b = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { b = await createImageBitmap(file); }
+ return b;
+}
+function fit(img, maxW, maxH) { const k = Math.min(maxW / img.width, maxH / img.height, 1e9); return [img.width * k, img.height * k]; }
+async function makeCard() {
+ const c = new OffscreenCanvas(1080, 1920), x = c.getContext('2d');
+ const bg = el('cardBg').value, dark = bg !== '#ffffff';
+ x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
+ if (mainLogo) { const [w, h] = fit(mainLogo, 820, 700); x.drawImage(mainLogo, (1080 - w) / 2, (1920 - h) / 2 - 80, w, h); }
+ // Corner: name text, with the corner logo to its right, both in the lower-right corner.
+ const margin = 64, base = 1920 - margin, logoH = 130;
+ let right = 1080 - margin;
+ if (cornerLogo) { const [w, h] = fit(cornerLogo, 220, logoH); x.drawImage(cornerLogo, right - w, base - h, w, h); right -= w + 28; }
+ const name = el('cornerText').value.trim();
+ if (name) { x.fillStyle = dark ? '#ffffff' : '#102c4c'; x.font = 'bold 48px Arial'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(name, right, base - (cornerLogo ? logoH / 2 - 16 : 8)); }
+ CARD && CARD.close && CARD.close();
+ CARD = await createImageBitmap(c);
+ const pv = el('cardPreview').getContext('2d'); pv.clearRect(0, 0, 1080, 1920); pv.drawImage(CARD, 0, 0);
+}
+el('pickMain').onclick = () => el('mainFile').click();
+el('pickCorner').onclick = () => el('cornerFile').click();
+el('mainFile').onchange = async () => { const f = el('mainFile').files[0]; if (f) { mainLogo = await loadLogo(f); await makeCard(); } };
+el('cornerFile').onchange = async () => { const f = el('cornerFile').files[0]; if (f) { cornerLogo = await loadLogo(f); await makeCard(); } };
+el('cornerText').oninput = makeCard;
+el('cardBg').onchange = makeCard;
+await makeCard();
+
 // ---------- Voice (background worker) ----------
 const RATE = 24000, OUT_RATE = 48000;
 let worker = null;
@@ -229,12 +269,13 @@ function timeline(sections, clips) {
 }
 function frameAt(tl, t) {
  const s = tl.segs.find(x => t < x.end) || tl.segs.at(-1);
- if (!s.slots.length) return { photo: null, since: t - s.start, prev: null };
+ const prevSeg0 = tl.segs.at(tl.segs.indexOf(s) - 1);
+ if (!s.slots.length) return { photo: CARD, since: t - s.start, prev: s === tl.segs[0] ? null : (prevSeg0.slots.length ? photos[prevSeg0.slots.at(-1)] : CARD) };
  const per = (s.end - s.start) / s.slots.length;
  const k = Math.min(s.slots.length - 1, Math.floor((t - s.start) / per));
  const since = t - (s.start + k * per);
  const prevSeg = tl.segs.at(tl.segs.indexOf(s) - 1);
- const prev = k > 0 ? photos[s.slots.at(k - 1)] : (prevSeg && prevSeg.slots.length ? photos[prevSeg.slots.at(-1)] : null);
+ const prev = k > 0 ? photos[s.slots.at(k - 1)] : (prevSeg && prevSeg.slots.length ? photos[prevSeg.slots.at(-1)] : CARD);
  return { photo: photos[s.slots.at(k)], since, prev };
 }
 const stage = el('stage'), g = stage.getContext('2d', { alpha: false });
@@ -465,7 +506,7 @@ el('copy').onclick = async () => {
 };
 g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
 // Test hooks for automated checks (no effect on normal use)
-window.__mpi = { buildSections, timeline, mixAudio, webCodecsSupport, encodeWebCodecs, encodeRecorder, frameAt, photos: () => photos };
+window.__mpi = { card: () => CARD, makeCard, buildSections, timeline, mixAudio, webCodecsSupport, encodeWebCodecs, encodeRecorder, frameAt, photos: () => photos };
 </script>
 </body>
 </html>
