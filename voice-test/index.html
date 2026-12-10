@@ -180,7 +180,7 @@ el('amount').oninput = showAmount;
 // The voice engine runs in a background worker so the screen stays responsive.
 let worker = null;
 function runWorker(job, onMessage) {
- if (!worker) worker = new Worker('worker.js', { type: 'module' });
+ if (!worker) worker = new Worker('worker.js?v=4', { type: 'module' });
  return new Promise((resolve, reject) => {
   worker.onmessage = ({ data }) => {
    if (data.type === 'error') reject(Error(data.message));
