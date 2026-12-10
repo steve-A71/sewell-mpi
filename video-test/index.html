@@ -79,6 +79,7 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
 <h2>4. Make the video</h2>
 <div class="row">
  <label><input type="checkbox" id="fade" checked> Fade between photos (0.3 s)</label>
+ <label><input type="checkbox" id="words" checked> Show the words on screen</label>
 </div>
 <button class="primary" id="go">Make video</button>
 <div class="bar"><div id="progress"></div></div>
@@ -124,6 +125,7 @@ const SAY = [
  [/\bGMC\b/g, 'G M C']
 ];
 const spoken = t => SAY.reduce((s, [re, rep]) => s.replace(re, rep), t);
+const sentencesOf = t => t.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
 
 // Axle-grouped readings: the simplest true sentence.
 function grouped([lf, rf, lr, rr], noun) {
@@ -265,7 +267,7 @@ await makeCard();
 const RATE = 24000, OUT_RATE = 48000;
 let worker = null;
 function voice(sections, onMessage) {
- if (!worker) worker = new Worker('../engine/voice-worker.js?v=1', { type: 'module' });
+ if (!worker) worker = new Worker('../engine/voice-worker.js?v=2', { type: 'module' });
  return new Promise((resolve, reject) => {
   worker.onmessage = ({ data }) => {
    if (data.type === 'error') reject(Error(data.message));
@@ -273,22 +275,32 @@ function voice(sections, onMessage) {
    else onMessage(data);
   };
   worker.onerror = e => reject(Error(e.message || 'Voice engine stopped'));
-  worker.postMessage({ sections: sections.map(s => spoken(s.text)), voice: VOICE.voice, speed: VOICE.speed, kind: VOICE.kind, blend: VOICE.blend });
+  worker.postMessage({ sections: sections.map(s => sentencesOf(s.text).map(spoken)), voice: VOICE.voice, speed: VOICE.speed, kind: VOICE.kind, blend: VOICE.blend });
  });
 }
 
 // ---------- Timeline ----------
 const LEAD = 0.6, GAP = 0.45, TAIL = 0.8, FPS = 30, FADE = 0.3;
-function timeline(sections, clips) {
+function timeline(sections, clips, lengths) {
  let t = LEAD;
  const segs = [];
  sections.forEach((s, i) => {
   const dur = clips[i].length / RATE;
   const end = t + dur + (i < sections.length - 1 ? GAP : TAIL);
-  segs.push({ ...s, audioStart: t, start: i === 0 ? 0 : t, end, audioSeconds: dur });
+  const written = sentencesOf(s.text), lens = (lengths && lengths[i]) || [clips[i].length];
+  let at = t;
+  const sentences = written.map((text, k) => { const from = at; at += (lens[k] || 0) / RATE; return { text, from, to: at }; });
+  segs.push({ ...s, audioStart: t, start: i === 0 ? 0 : t, end, audioSeconds: dur, sentences });
   t = end;
  });
  return { segs, total: t };
+}
+// The sentence being spoken at time t; between sentences the last one stays up.
+function sentenceAt(tl, t) {
+ const s = tl.segs.find(x => t < x.end) || tl.segs.at(-1);
+ let cur = null;
+ for (const x of s.sentences || []) if (t >= x.from - 0.05) cur = x;
+ return { seg: s, text: cur ? cur.text : '' };
 }
 function frameAt(tl, t) {
  const s = tl.segs.find(x => t < x.end) || tl.segs.at(-1);
@@ -302,21 +314,56 @@ function frameAt(tl, t) {
  return { photo: photos[s.slots.at(k)], since, prev };
 }
 const stage = el('stage'), g = stage.getContext('2d', { alpha: false });
-function drawPhoto(p, alpha) {
- if (!p) return;
- const k = Math.min(1080 / p.width, 1920 / p.height);
+// Layout: photos sit in the upper box; the words sit in the box below. The card fills the frame.
+// The photo and the words are centered together as one group, so they sit close to each other.
+const MAX_PHOTO_H = 1180, WORDS_H = 400, WORDS_GAP = 60;
+function photoRect(p, words) {
+ const k = Math.min(1080 / p.width, (words ? MAX_PHOTO_H : 1920) / p.height);
  const w = p.width * k, h = p.height * k;
+ const top = words ? (1920 - (h + WORDS_GAP + WORDS_H)) / 2 : (1920 - h) / 2;
+ return { x: (1080 - w) / 2, y: top, w, h };
+}
+function drawPhoto(p, alpha, words) {
+ if (!p) return;
  g.globalAlpha = alpha;
- g.drawImage(p, (1080 - w) / 2, (1920 - h) / 2, w, h);
+ if (p === CARD) g.drawImage(p, 0, 0, 1080, 1920);
+ else {
+  const r = photoRect(p, words);
+  g.drawImage(p, r.x, r.y, r.w, r.h);
+ }
  g.globalAlpha = 1;
 }
+function wrap(text, maxW) {
+ const lines = []; let line = '';
+ for (const word of text.split(' ')) {
+  const test = line ? line + ' ' + word : word;
+  if (g.measureText(test).width > maxW && line) { lines.push(line); line = word; } else line = test;
+ }
+ if (line) lines.push(line);
+ return lines;
+}
+function drawWords(text, onCard, photo) {
+ if (!text) return;
+ const dark = el('cardBg').value !== '#ffffff';
+ let size = onCard ? 64 : 54;
+ let box = { y: 560, h: 800 };
+ if (!onCard && photo) { const r = photoRect(photo, true); box = { y: r.y + r.h + WORDS_GAP, h: WORDS_H }; }
+ let lines;
+ for (;;) { g.font = 'bold ' + size + 'px Arial'; lines = wrap(text, 940); if (lines.length * size * 1.3 <= box.h || size <= 36) break; size -= 4; }
+ const lh = size * 1.3, top = onCard ? box.y + (box.h - lines.length * lh) / 2 + size : box.y + size;
+ g.fillStyle = onCard && !dark ? '#102c4c' : '#ffffff';
+ g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+ lines.forEach((l, i) => g.fillText(l, 540, top + i * lh));
+}
 function draw(tl, t, fade) {
+ const words = el('words').checked;
  g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
  const f = frameAt(tl, t);
  if (fade && f.since < FADE) {
-  drawPhoto(f.prev, 1 - f.since / FADE);
-  drawPhoto(f.photo, f.since / FADE);
- } else drawPhoto(f.photo, 1);
+  drawPhoto(f.prev, 1 - f.since / FADE, words);
+  drawPhoto(f.photo, f.since / FADE, words);
+ } else drawPhoto(f.photo, 1, words);
+ if (words) { const w = sentenceAt(tl, t); drawWords(w.text, !w.seg.slots.length, f.photo); }
 }
 
 // ---------- Audio track ----------
@@ -444,16 +491,16 @@ el('go').onclick = async () => {
  const fade = el('fade').checked;
  try {
   // Step 1: voice
-  const clips = [];
+  const clips = [], lengths = [];
   const done = await voice(sections, m => {
    if (m.type === 'status') el('status').textContent = m.text;
    if (m.type === 'download') { el('progress').style.width = Math.round(m.loaded / m.total * 100) + '%'; el('status').textContent = 'Downloading voice engine… ' + (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB'; }
    if (m.type === 'section') { el('status').textContent = 'Step 1 of 2: voicing section ' + (m.index + 1) + ' of ' + m.count + '…'; el('progress').style.width = Math.round(m.index / m.count * 100) + '%'; }
-   if (m.type === 'audio') clips[m.index] = m.samples;
+   if (m.type === 'audio') { clips[m.index] = m.samples; lengths[m.index] = m.sentenceLengths; }
   });
   const voiceSeconds = (performance.now() - t0) / 1000;
   // Step 2: video
-  const tl = timeline(sections, clips);
+  const tl = timeline(sections, clips, lengths);
   const audio = mixAudio(tl, clips);
   const t1 = performance.now();
   const codec = await webCodecsSupport();
@@ -529,7 +576,7 @@ el('copy').onclick = async () => {
 };
 g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
 // Test hooks for automated checks (no effect on normal use)
-window.__mpi = { card: () => CARD, makeCard, buildSections, timeline, mixAudio, webCodecsSupport, encodeWebCodecs, encodeRecorder, frameAt, photos: () => photos };
+window.__mpi = { sentenceAt, sentencesOf, draw, card: () => CARD, makeCard, buildSections, timeline, mixAudio, webCodecsSupport, encodeWebCodecs, encodeRecorder, frameAt, photos: () => photos };
 </script>
 </body>
 </html>

@@ -82,19 +82,26 @@ onmessage = async ({ data }) => {
   const engine = await getEngine(kind);
   if (blend) voice = await blendVoice(engine.tts, voice, blend.mix, blend.amount);
   const started = performance.now();
-  for (const [i, text] of sections.entries()) {
+  // A section is a string or an array of sentences. Each sentence is voiced on its own so its
+  // length is known; the page uses those lengths to time on-screen words.
+  for (const [i, section] of sections.entries()) {
    postMessage({ type: 'section', index: i, count: sections.length });
-   // A closed splitter: with a plain string, kokoro-js 1.2.1 never releases the last sentence.
-   const splitter = new lib.TextSplitterStream();
-   splitter.push(text);
-   splitter.close();
-   const parts = [];
-   for await (const { audio } of engine.tts.stream(splitter, { voice, speed })) parts.push(trim(audio.audio, audio.sampling_rate));
+   const sentences = Array.isArray(section) ? section : [section];
+   const parts = [], sentenceLengths = [];
+   for (const sentence of sentences) {
+    // A closed splitter: with a plain string, kokoro-js 1.2.1 never releases the last sentence.
+    const splitter = new lib.TextSplitterStream();
+    splitter.push(sentence);
+    splitter.close();
+    let n = 0;
+    for await (const { audio } of engine.tts.stream(splitter, { voice, speed })) { const t = trim(audio.audio, audio.sampling_rate); parts.push(t); n += t.length; }
+    sentenceLengths.push(n);
+   }
    const length = parts.reduce((n, p) => n + p.length, 0);
    const samples = new Float32Array(length);
    let offset = 0;
    for (const p of parts) { samples.set(p, offset); offset += p.length; }
-   postMessage({ type: 'audio', index: i, samples }, [samples.buffer]);
+   postMessage({ type: 'audio', index: i, samples, sentenceLengths }, [samples.buffer]);
   }
   postMessage({ type: 'done', makeSeconds: (performance.now() - started) / 1000, loadSeconds: engine.loadSeconds });
  } catch (e) {
