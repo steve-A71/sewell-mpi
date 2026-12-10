@@ -109,8 +109,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <label class="toggle"><input type="checkbox" id="optWords" checked> Words on screen</label>
   <label class="toggle"><input type="checkbox" id="optFade" checked> Fade between photos</label>
  </div>
- <label class="f" for="cardBg">Intro and closing background</label>
- <select id="cardBg"><option value="#000000">Black</option><option value="#102c4c">Navy</option><option value="#ffffff">White</option></select>
  <div style="margin-top:12px"><button class="primary" id="make" disabled>Make video</button></div>
  <div class="bar"><div id="progress"></div></div>
  <p id="status">Fill in the inspection to start.</p>
@@ -364,10 +362,9 @@ el('fleet').onchange = () => {
 
 // Store and options (remembered on this phone)
 el('dealer').innerHTML = DEALERS.map(d => '<option value="' + d.id + '">' + esc(d.name) + '</option>').join('');
-try { const s = localStorage.getItem('mpi-dealer'); if (s && DEALERS.some(d => d.id === s)) el('dealer').value = s; const bg = localStorage.getItem('mpi-cardbg'); if (bg) el('cardBg').value = bg; } catch {}
+try { const s = localStorage.getItem('mpi-dealer'); if (s && DEALERS.some(d => d.id === s)) el('dealer').value = s; } catch {}
 const dealer = () => DEALERS.find(d => d.id === el('dealer').value) || DEALERS[0];
 el('dealer').onchange = () => { try { localStorage.setItem('mpi-dealer', el('dealer').value); } catch {} el('storeLine').textContent = dealer().name.toUpperCase(); updateScript(); };
-el('cardBg').onchange = () => { try { localStorage.setItem('mpi-cardbg', el('cardBg').value); } catch {} };
 el('storeLine').textContent = dealer().name.toUpperCase();
 el('reviewed').onchange = updateButtons;
 
@@ -452,7 +449,7 @@ el('make').onclick = async () => {
   const voiceWait = (performance.now() - t0) / 1000;
   status('Step 2 of 2: building the video…');
   await loadBrand();
-  const card = await makeCard({ storeName: dealer().name, background: el('cardBg').value });
+  const card = await makeCard({ storeName: dealer().name, background: '#000000' });
   const pics = new Map();
   const pic = async p => { if (!pics.has(p.id)) { const b = await createImageBitmap(p.blob); pics.set(p.id, b); opened.push(b); } return pics.get(p.id); };
   const secs = [];

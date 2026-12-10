@@ -42,6 +42,10 @@ Conventional and BEV check the same safety items. Each item has its own checkbox
 
 When an item has a concern, the good items in that section are still named in one sentence (for example "Your rear suspension and shocks or struts are in good condition."), followed by each concern. Each concern needs the technician's own wording and at least one photo of the concern, for example "The rear pinion seal is leaking." with a photo of the leak, or "The left rear axle seal is leaking." with its photo. The app speaks the technician's wording as written (first letter capitalized, period added) and shows the concern photo while that sentence is spoken. The app never writes or changes the substance of a concern; a concern without wording or a photo cannot be added to the video.
 
+## Intro and closing card (locked 2026-12-10)
+
+Black background only. Sewell Family of Companies logo (white) top center; the store name with the Sewell tree to its right in the bottom-right corner; the greeting and closing words centered.
+
 ## Ready-made inspection points
 
 | Point | Spoken | Locked |
