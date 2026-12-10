@@ -58,7 +58,22 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #e2e9f0}
   <option value="1">Normal (1.0)</option>
   <option value="1.05" selected>A little faster (1.05)</option>
   <option value="1.1">Faster (1.1)</option>
+  <option value="1.15">Fastest (1.15)</option>
  </select>
+</div>
+<div class="row">
+ <label for="mix">Blend with</label>
+ <select id="mix">
+  <option value="">No blend</option>
+  <option value="am_michael" selected>Michael</option>
+  <option value="am_fenrir">Fenrir</option>
+  <option value="am_onyx">Onyx</option>
+ </select>
+</div>
+<div class="row">
+ <label for="amount">Blend amount</label>
+ <input id="amount" type="range" min="0" max="50" step="5" value="20" style="flex:1">
+ <b id="amountText">20%</b>
 </div>
 <div class="row">
  <label for="engine">Engine</label>
@@ -111,7 +126,7 @@ const SAMPLE = `Hello. Jake completed the multi-point inspection on your 2022 F-
 
 Let's start with your tires. We measured the tread depth in thirty-seconds of an inch. The left front is at 7, the right front is at 7, the left rear is at 6, and the right rear is at 6. The tread is wearing evenly.
 
-Next, your brake pads. We measured them in millimeters. The left front is at 8, the right front is at 8, the left rear is at 6, and the right rear is at 5. We recommend monitoring brake pad wear at your next service.
+Next, we measured your brake pads in millimeters. The left front is at 8, the right front is at 8, the left rear is at 6, and the right rear is at 5. We recommend monitoring brake pad wear at your next service.
 
 We found no concerns with the front suspension.
 
@@ -157,8 +172,10 @@ if (!hasGPU) {
 }
 
 el('voices').innerHTML = VOICES.map(([id, name, note], i) =>
- '<label><input type="radio" name="voice" value="' + id + '"' + (i ? '' : ' checked') + '><span>' + name + '<small>' + note + '</small></span></label>').join('');
+ '<label><input type="radio" name="voice" value="' + id + '"' + (id === 'am_puck' ? ' checked' : '') + '><span>' + name + '<small>' + note + '</small></span></label>').join('');
 el('script').value = SAMPLE;
+const showAmount = () => { el('amountText').textContent = el('amount').value + '%'; };
+el('amount').oninput = showAmount;
 
 // The voice engine runs in a background worker so the screen stays responsive.
 let worker = null;
@@ -208,13 +225,15 @@ el('go').onclick = async () => {
  const voice = document.querySelector('[name=voice]:checked').value;
  const speed = Number(el('speed').value);
  const kind = el('engine').value;
+ const mixId = el('mix').value;
+ const amount = Number(el('amount').value) / 100;
  try {
   const sections = el('script').value.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
   if (!sections.length) throw Error('Add some narration text first.');
   const clips = [];
   const t0 = performance.now();
   tick = setInterval(() => { el('elapsed').textContent = 'Elapsed ' + Math.round((performance.now() - t0) / 1000) + ' s. This can take a few minutes on a phone.'; }, 1000);
-  const done = await runWorker({ sections: sections.map(spoken), voice, speed, kind }, msg => {
+  const done = await runWorker({ sections: sections.map(spoken), voice, speed, kind, blend: mixId && amount > 0 ? { mix: mixId, amount } : null }, msg => {
    if (msg.type === 'status') el('status').textContent = msg.text;
    if (msg.type === 'download') {
     el('progress').style.width = Math.round(msg.loaded / msg.total * 100) + '%';
@@ -241,7 +260,7 @@ el('go').onclick = async () => {
   el('player').src = lastUrl;
   el('player').hidden = false;
   el('progress').style.width = '100%';
-  const name = VOICES.find(v => v[0] === voice)[1];
+  const name = VOICES.find(v => v[0] === voice)[1] + (mixId && amount > 0 ? ' + ' + Math.round(amount * 100) + '% ' + VOICES.find(v => v[0] === mixId)[1] : '');
   const factor = audioSeconds / makeSeconds;
   el('status').textContent = 'Done. ' + audioSeconds.toFixed(1) + ' s of narration made in ' + makeSeconds.toFixed(1) + ' s. Tap play.';
   results.push({ voice: name, speed, kind, audioSeconds, makeSeconds, factor, loadSeconds: engine.loadSeconds, sectionSeconds });

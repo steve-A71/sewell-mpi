@@ -39,11 +39,39 @@ async function getEngine(kind) {
  return engines[kind];
 }
 
+// A blend is a weighted mix of two voices' style data, registered under its own name.
+// kokoro-js looks voices up in the "kokoro-voices" cache first, so the mix is placed there.
+const VOICE_URL = n => `https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/${n}.bin`;
+async function voiceData(name) {
+ const cache = await caches.open('kokoro-voices');
+ const hit = await cache.match(VOICE_URL(name));
+ if (hit) return new Float32Array(await hit.arrayBuffer());
+ const res = await fetch(VOICE_URL(name));
+ if (!res.ok) throw Error('Could not download voice ' + name);
+ const buf = await res.arrayBuffer();
+ await cache.put(VOICE_URL(name), new Response(buf.slice(0)));
+ return new Float32Array(buf);
+}
+async function blendVoice(tts, base, mix, amount) {
+ if (!mix || amount <= 0) return base;
+ const name = `${base}_x_${mix}_${Math.round(amount * 100)}`;
+ if (tts.voices[name]) return name;
+ const [a, b] = await Promise.all([voiceData(base), voiceData(mix)]);
+ const out = new Float32Array(a.length);
+ for (let i = 0; i < a.length; i++) out[i] = (1 - amount) * a[i] + amount * b[i];
+ const cache = await caches.open('kokoro-voices');
+ await cache.put(VOICE_URL(name), new Response(out.buffer));
+ tts.voices[name] = { ...tts.voices[base], name };
+ return name;
+}
+
 onmessage = async ({ data }) => {
- const { sections, voice, speed, kind } = data;
+ const { sections, speed, kind, blend } = data;
+ let { voice } = data;
  try {
   postMessage({ type: 'status', text: 'Loading voice engine…' });
   const engine = await getEngine(kind);
+  if (blend) voice = await blendVoice(engine.tts, voice, blend.mix, blend.amount);
   const started = performance.now();
   for (const [i, text] of sections.entries()) {
    postMessage({ type: 'section', index: i, count: sections.length });
