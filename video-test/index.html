@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewell MPI • Video test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#132b45;font:15px Arial,sans-serif}
+header{background:#102c4c;color:#fff;padding:14px 16px}
+header strong{font-size:18px}header span{display:block;font-size:12px;letter-spacing:2px;color:#a8d6ff;margin-top:3px}
+main{max-width:720px;margin:auto;padding:14px 12px 60px}
+section{background:#fff;border:1px solid #dae3eb;border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+p,small{color:#516880;line-height:1.5}p{margin:6px 0}
+button,input,select{font:inherit;color:inherit;background:#fff;border:1px solid #c7d3df;border-radius:8px;padding:11px;min-height:44px}
+button{font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#1165c6;color:#fff;border:none;width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.grid label{font-size:12px;font-weight:bold;color:#435a70}
+.grid input{width:100%;padding:8px;min-height:40px;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row label{font-weight:bold;font-size:14px}
+.thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.thumbs canvas{width:100%;aspect-ratio:4/3;border-radius:4px;background:#000}
+.script p{margin:0 0 8px;color:#132b45}
+.script b{color:#1165c6;font-size:12px;display:block}
+.bar{height:10px;background:#e2e9f0;border-radius:5px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;width:0;background:#1165c6;transition:width .2s}
+#status{font-weight:bold;color:#185ba0}
+#error{color:#b3261e;font-weight:bold;white-space:pre-wrap}
+#stage{display:block;width:180px;height:320px;margin:10px auto;background:#000;border-radius:8px}
+video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8px;background:#000}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv b{color:#435a70}
+.actions{display:grid;gap:8px}
+.warn{background:#fff7e0;border:1px solid #f2d27a;border-radius:10px;padding:10px;font-size:14px;color:#5b4a12}
+</style>
+</head>
+<body>
+<header><strong>Sewell Ford Lincoln</strong><span>VIDEO MPI · PHASE 2 VIDEO TEST</span></header>
+<main>
+
+<section>
+<h2>1. Test inspection</h2>
+<p><small>Invented 2022 F-150. Change the readings to hear how matching numbers are grouped. Use test photos only, nothing from a real repair order.</small></p>
+<div class="grid">
+ <label>Tire LF</label><label>Tire RF</label><label>Tire LR</label><label>Tire RR</label>
+ <input id="t0" inputmode="numeric" value="7"><input id="t1" inputmode="numeric" value="7"><input id="t2" inputmode="numeric" value="6"><input id="t3" inputmode="numeric" value="6">
+ <label>Lining LF</label><label>Lining RF</label><label>Lining LR</label><label>Lining RR</label>
+ <input id="b0" inputmode="numeric" value="8"><input id="b1" inputmode="numeric" value="8"><input id="b2" inputmode="numeric" value="6"><input id="b3" inputmode="numeric" value="5">
+</div>
+<div class="row">
+ <button id="pick">Use my own test photos</button>
+ <button id="reset">Use sample photos</button>
+ <input id="files" type="file" accept="image/*" multiple hidden>
+</div>
+<p><small>Photos fill the 13 slots in order: tires LF, RF, LR, RR; brakes LF, RF, LR, RR; front suspension; rear suspension; leaks; air filter; wipers. The greeting and closing play over a black screen.</small></p>
+<div class="thumbs" id="thumbs"></div>
+</section>
+
+<section>
+<h2>2. Script</h2>
+<div class="script" id="script"></div>
+</section>
+
+<section>
+<h2>3. Make the video</h2>
+<div class="row">
+ <label><input type="checkbox" id="fade" checked> Fade between photos (0.3 s)</label>
+</div>
+<button class="primary" id="go">Make video</button>
+<div class="bar"><div id="progress"></div></div>
+<p id="status">Ready.</p>
+<p id="elapsed"></p>
+<p id="error"></p>
+<canvas id="stage" width="1080" height="1920"></canvas>
+</section>
+
+<section id="out" hidden>
+<h2>4. Save, upload, delete</h2>
+<video id="video" controls playsinline></video>
+<div class="actions">
+ <button class="primary" id="save">Save to phone</button>
+ <a id="download" download="MPI-test-video.mp4"><button style="width:100%">Download file instead</button></a>
+ <button id="clear">Finish and clear from app</button>
+</div>
+<p class="warn">After uploading through the Tekion QR code on a test RO, delete the saved video from the phone (Photos, then Recently Deleted; or Files / Downloads). The app cannot delete files from the phone.</p>
+</section>
+
+<section>
+<h2>5. Results on this phone</h2>
+<div class="kv" id="results"><b>Status</b><span>No run yet</span></div>
+<div class="row"><button id="copy" disabled>Copy results to send back</button></div>
+<p id="copied"></p>
+</section>
+
+</main>
+<script type="module">
+import { Muxer, ArrayBufferTarget } from '../lib/mp4-muxer-5.2.2.mjs';
+const el = id => document.getElementById(id);
+
+// ---------- Locked narration settings (see NARRATION-STANDARD.md) ----------
+const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
+const SAY = [
+ [/\bSewell\b/g, 'Sool'],
+ [/\b(F|E|Transit)[- ]?([1-9])50\b/gi, (m, l, d) => (l.length > 1 ? 'Transit' : l.toUpperCase()) + ' ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
+ [/\bMach-E\b/gi, 'Mach E'],
+ [/\bBEV\b/g, 'B E V'],
+ [/\bMPI\b/g, 'M P I']
+];
+const spoken = t => SAY.reduce((s, [re, rep]) => s.replace(re, rep), t);
+
+// Axle-grouped readings: the simplest true sentence.
+function grouped([lf, rf, lr, rr], noun) {
+ if (lf === rf && rf === lr && lr === rr) return `All four ${noun} are at ${lf}.`;
+ if (lf !== rf && lr !== rr) return `The left front is at ${lf}, the right front is at ${rf}, the left rear is at ${lr}, and the right rear is at ${rr}.`;
+ const front = lf === rf ? `Both front ${noun} are at ${lf}` : `The left front is at ${lf} and the right front is at ${rf}`;
+ const rear = lr === rr ? `both rear ${noun} are at ${lr}` : `the left rear is at ${lr}, and the right rear is at ${rr}`;
+ if (lf === rf && lr === rr) return `${front}, and ${rear}.`;
+ return `${front}. ${rear[0].toUpperCase() + rear.slice(1)}.`;
+}
+const reading = prefix => [0, 1, 2, 3].map(i => el(prefix + i).value.trim() || '?');
+
+// ---------- Test inspection: sections, photo slots ----------
+const SLOTS = ['Tire LF', 'Tire RF', 'Tire LR', 'Tire RR', 'Brake LF', 'Brake RF', 'Brake LR', 'Brake RR', 'Front suspension', 'Rear suspension', 'Leaks', 'Air filter', 'Wipers'];
+// 13 photo slots + extras would follow; greeting and closing are black.
+function buildSections() {
+ return [
+  { id: 'greeting', label: 'Greeting', slots: [], text: 'Hello. Jake completed the multi-point inspection on your 2022 F-150 at 48,210 miles. Let’s take a look at the findings.' },
+  { id: 'tires', label: 'Tires', slots: [0, 1, 2, 3], text: 'Let’s start with your tires. We measured the tread depth in thirty-seconds of an inch. ' + grouped(reading('t'), 'tires') + ' The tread is wearing evenly.' },
+  { id: 'brakes', label: 'Brakes', slots: [4, 5, 6, 7], text: 'Next, we measured your brake linings in millimeters. ' + grouped(reading('b'), 'linings') + ' We recommend monitoring brake lining wear at your next service.' },
+  { id: 'front-susp', label: 'Front suspension', slots: [8], text: 'We found no concerns with the front suspension.' },
+  { id: 'rear-susp', label: 'Rear suspension', slots: [9], text: 'We found no concerns with the rear suspension.' },
+  { id: 'leaks', label: 'Leaks', slots: [10], text: 'We found no visible leaks in the engine compartment.' },
+  { id: 'air-filter', label: 'Air filter', slots: [11], text: 'You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.' },
+  { id: 'wipers', label: 'Wipers', slots: [12], text: 'Your wiper blades are in good condition.' },
+  { id: 'closing', label: 'Closing', slots: [], text: 'Thank you for choosing Sewell Ford for your vehicle’s needs. Your service advisor can review the findings with you and answer any questions.' }
+ ];
+}
+function showScript() {
+ el('script').innerHTML = buildSections().map(s => '<p><b>' + s.label + (s.slots.length ? ' · ' + s.slots.length + ' photo' + (s.slots.length > 1 ? 's' : '') : ' · black screen') + '</b>' + s.text + '</p>').join('');
+}
+['t', 'b'].forEach(p => [0, 1, 2, 3].forEach(i => el(p + i).addEventListener('input', showScript)));
+showScript();
+
+// ---------- Photos (kept small in memory) ----------
+const MAX_EDGE = 1600;
+let photos = [];
+const COLORS = ['#2b4f7a', '#355f8f', '#3f6fa4', '#4a7fb9', '#5b3d7a', '#6b4a8f', '#7a58a4', '#8966b9', '#2e6b4f', '#38805f', '#7a5a2b', '#8f6b35', '#4f5b66'];
+async function samplePhoto(i) {
+ const c = new OffscreenCanvas(1600, 1200), g = c.getContext('2d');
+ g.fillStyle = COLORS[i]; g.fillRect(0, 0, 1600, 1200);
+ g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 6;
+ for (let x = -1200; x < 1600; x += 160) { g.beginPath(); g.moveTo(x, 1200); g.lineTo(x + 1200, 0); g.stroke(); }
+ g.fillStyle = '#fff'; g.textAlign = 'center';
+ g.font = 'bold 120px Arial'; g.fillText(SLOTS[i], 800, 600);
+ g.font = '60px Arial'; g.fillText('Test photo ' + (i + 1) + ' of 13', 800, 720);
+ return createImageBitmap(c);
+}
+async function shrink(file) {
+ let full;
+ try { full = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { full = await createImageBitmap(file); }
+ const k = Math.min(1, MAX_EDGE / Math.max(full.width, full.height));
+ const c = new OffscreenCanvas(Math.round(full.width * k), Math.round(full.height * k));
+ c.getContext('2d').drawImage(full, 0, 0, c.width, c.height);
+ full.close();
+ return createImageBitmap(c);
+}
+function showThumbs() {
+ el('thumbs').innerHTML = '';
+ photos.forEach(p => {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 120;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 160, 120);
+  if (p) { const k = Math.min(160 / p.width, 120 / p.height); g.drawImage(p, (160 - p.width * k) / 2, (120 - p.height * k) / 2, p.width * k, p.height * k); }
+  el('thumbs').append(c);
+ });
+}
+async function useSamples() {
+ photos.forEach(p => p && p.close && p.close());
+ photos = [];
+ for (let i = 0; i < SLOTS.length; i++) photos.push(await samplePhoto(i));
+ showThumbs();
+}
+el('reset').onclick = useSamples;
+el('pick').onclick = () => el('files').click();
+el('files').onchange = async () => {
+ const files = [...el('files').files];
+ if (!files.length) return;
+ el('status').textContent = 'Loading photos…';
+ for (let i = 0; i < SLOTS.length; i++) {
+  if (i < files.length) { photos[i] && photos[i].close && photos[i].close(); photos[i] = await shrink(files[i]); }
+ }
+ el('files').value = '';
+ showThumbs();
+ el('status').textContent = 'Ready. ' + Math.min(files.length, SLOTS.length) + ' photo slots filled from your picks; the rest keep sample photos.';
+};
+await useSamples();
+
+// ---------- Voice (background worker) ----------
+const RATE = 24000, OUT_RATE = 48000;
+let worker = null;
+function voice(sections, onMessage) {
+ if (!worker) worker = new Worker('../engine/voice-worker.js?v=1', { type: 'module' });
+ return new Promise((resolve, reject) => {
+  worker.onmessage = ({ data }) => {
+   if (data.type === 'error') reject(Error(data.message));
+   else if (data.type === 'done') resolve(data);
+   else onMessage(data);
+  };
+  worker.onerror = e => reject(Error(e.message || 'Voice engine stopped'));
+  worker.postMessage({ sections: sections.map(s => spoken(s.text)), voice: VOICE.voice, speed: VOICE.speed, kind: VOICE.kind, blend: VOICE.blend });
+ });
+}
+
+// ---------- Timeline ----------
+const LEAD = 0.6, GAP = 0.45, TAIL = 0.8, FPS = 30, FADE = 0.3;
+function timeline(sections, clips) {
+ let t = LEAD;
+ const segs = [];
+ sections.forEach((s, i) => {
+  const dur = clips[i].length / RATE;
+  const end = t + dur + (i < sections.length - 1 ? GAP : TAIL);
+  segs.push({ ...s, audioStart: t, start: i === 0 ? 0 : t, end, audioSeconds: dur });
+  t = end;
+ });
+ return { segs, total: t };
+}
+function frameAt(tl, t) {
+ const s = tl.segs.find(x => t < x.end) || tl.segs.at(-1);
+ if (!s.slots.length) return { photo: null, since: t - s.start, prev: null };
+ const per = (s.end - s.start) / s.slots.length;
+ const k = Math.min(s.slots.length - 1, Math.floor((t - s.start) / per));
+ const since = t - (s.start + k * per);
+ const prevSeg = tl.segs.at(tl.segs.indexOf(s) - 1);
+ const prev = k > 0 ? photos[s.slots.at(k - 1)] : (prevSeg && prevSeg.slots.length ? photos[prevSeg.slots.at(-1)] : null);
+ return { photo: photos[s.slots.at(k)], since, prev };
+}
+const stage = el('stage'), g = stage.getContext('2d', { alpha: false });
+function drawPhoto(p, alpha) {
+ if (!p) return;
+ const k = Math.min(1080 / p.width, 1920 / p.height);
+ const w = p.width * k, h = p.height * k;
+ g.globalAlpha = alpha;
+ g.drawImage(p, (1080 - w) / 2, (1920 - h) / 2, w, h);
+ g.globalAlpha = 1;
+}
+function draw(tl, t, fade) {
+ g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+ const f = frameAt(tl, t);
+ if (fade && f.since < FADE) {
+  drawPhoto(f.prev, 1 - f.since / FADE);
+  drawPhoto(f.photo, f.since / FADE);
+ } else drawPhoto(f.photo, 1);
+}
+
+// ---------- Audio track ----------
+function mixAudio(tl, clips) {
+ const out = new Float32Array(Math.ceil(tl.total * OUT_RATE));
+ tl.segs.forEach((s, i) => {
+  const c = clips[i], o = Math.round(s.audioStart * OUT_RATE);
+  for (let j = 0; j < c.length * 2 && o + j < out.length; j++) {
+   const x = j / 2, a = Math.floor(x), b = Math.min(c.length - 1, a + 1);
+   out[o + j] = c[a] + (c[b] - c[a]) * (x - a); // 24 kHz to 48 kHz
+  }
+ });
+ let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));
+ const gain = peak > 0 ? Math.min(4, 0.89 / peak) : 1; // level to about -1 dBFS
+ for (let i = 0; i < out.length; i++) out[i] *= gain;
+ return out;
+}
+
+// ---------- Encoder path 1: WebCodecs (faster than real time) ----------
+const AVC = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'];
+async function webCodecsSupport() {
+ if (!('VideoEncoder' in window) || !('AudioEncoder' in window)) return null;
+ let codec = null;
+ for (const c of AVC) {
+  try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: 1080, height: 1920, bitrate: 4e6, framerate: FPS })).supported) { codec = c; break; } } catch {}
+ }
+ if (!codec) return null;
+ try { if (!(await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: OUT_RATE, numberOfChannels: 1, bitrate: 128000 })).supported) return null; } catch { return null; }
+ return codec;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function encodeWebCodecs(tl, audio, codec, fade, onProgress) {
+ const target = new ArrayBufferTarget();
+ const muxer = new Muxer({ target, video: { codec: 'avc', width: 1080, height: 1920, frameRate: FPS }, audio: { codec: 'aac', numberOfChannels: 1, sampleRate: OUT_RATE }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
+ let failure = null;
+ const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => failure = e });
+ ve.configure({ codec, width: 1080, height: 1920, bitrate: 4e6, framerate: FPS, latencyMode: 'quality' });
+ const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => failure = e });
+ ae.configure({ codec: 'mp4a.40.2', sampleRate: OUT_RATE, numberOfChannels: 1, bitrate: 128000 });
+ const CH = 4800;
+ for (let i = 0; i < audio.length; i += CH) {
+  const part = audio.slice(i, Math.min(audio.length, i + CH));
+  const d = new AudioData({ format: 'f32-planar', sampleRate: OUT_RATE, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(i / OUT_RATE * 1e6), data: part });
+  ae.encode(d); d.close();
+ }
+ const frames = Math.ceil(tl.total * FPS);
+ for (let f = 0; f < frames; f++) {
+  if (failure) throw failure;
+  draw(tl, f / FPS, fade);
+  const vf = new VideoFrame(stage, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+  ve.encode(vf, { keyFrame: f % (FPS * 2) === 0 });
+  vf.close();
+  while (ve.encodeQueueSize > 6) await sleep(4);
+  if (f % 15 === 0) { onProgress(f / frames); await sleep(0); }
+ }
+ await ve.flush(); await ae.flush();
+ if (failure) throw failure;
+ muxer.finalize();
+ return new Blob([target.buffer], { type: 'video/mp4' });
+}
+
+// ---------- Encoder path 2: MediaRecorder (real time) ----------
+const REC_TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+let audioCtx = null;
+function unlockAudio() {
+ try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: OUT_RATE }); audioCtx.resume(); } catch {}
+}
+async function encodeRecorder(tl, audio, fade, onProgress) {
+ const type = REC_TYPES.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+ if (!type) throw Error('This phone cannot record video in the browser.');
+ unlockAudio();
+ await audioCtx.resume();
+ const buf = audioCtx.createBuffer(1, audio.length, OUT_RATE);
+ buf.copyToChannel(audio, 0);
+ const src = audioCtx.createBufferSource(); src.buffer = buf;
+ const dest = audioCtx.createMediaStreamDestination(); src.connect(dest);
+ draw(tl, 0, fade);
+ const stream = stage.captureStream(FPS);
+ stream.addTrack(dest.stream.getAudioTracks()[0]);
+ const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6, audioBitsPerSecond: 128000 });
+ const parts = [];
+ rec.ondataavailable = e => e.data.size && parts.push(e.data);
+ const stopped = new Promise(r => rec.onstop = r);
+ rec.start(1000);
+ const t0 = audioCtx.currentTime + 0.05;
+ src.start(t0);
+ await new Promise(resolve => {
+  const tick = () => {
+   const t = audioCtx.currentTime - t0;
+   draw(tl, Math.max(0, t), fade);
+   onProgress(Math.min(1, t / tl.total));
+   if (t >= tl.total) resolve(); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+ });
+ rec.stop(); await stopped;
+ stream.getTracks().forEach(t => t.stop());
+ return { blob: new Blob(parts, { type: type.split(';')[0] }), type };
+}
+
+// ---------- Run ----------
+const ua = navigator.userAgent;
+const phone = /iPhone|iPad/.test(ua) ? 'iPhone / iPad (iOS ' + ((ua.match(/OS (\d+[_\d]*)/) || [])[1] || '?').replace(/_/g, '.') + ')'
+ : /Android/.test(ua) ? 'Android ' + ((ua.match(/Android ([\d.]+)/) || [])[1] || '') + ' · ' + ((ua.match(/; ([^;)]+) Build/) || ua.match(/Android [\d.]+; ([^;)]+)\)/) || [])[1] || 'model hidden')
+ : 'Desktop / other';
+const browser = /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Other';
+let result = null, videoUrl = null, videoBlob = null, tick = null;
+function showResults(r) {
+ const rows = { Phone: phone, Browser: browser, 'CPU cores': navigator.hardwareConcurrency || '?', ...r };
+ el('results').innerHTML = Object.entries(rows).map(([k, v]) => '<b>' + k + '</b><span>' + v + '</span>').join('');
+ result = rows;
+ el('copy').disabled = false;
+}
+
+el('go').onclick = async () => {
+ el('go').disabled = true;
+ el('error').textContent = '';
+ el('out').hidden = true;
+ unlockAudio();
+ let lock = null;
+ try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+ const t0 = performance.now();
+ tick = setInterval(() => el('elapsed').textContent = 'Elapsed ' + Math.round((performance.now() - t0) / 1000) + ' s. Keep this screen open.', 1000);
+ const sections = buildSections();
+ const fade = el('fade').checked;
+ try {
+  // Step 1: voice
+  const clips = [];
+  const done = await voice(sections, m => {
+   if (m.type === 'status') el('status').textContent = m.text;
+   if (m.type === 'download') { el('progress').style.width = Math.round(m.loaded / m.total * 100) + '%'; el('status').textContent = 'Downloading voice engine… ' + (m.loaded / 1048576).toFixed(0) + ' of ' + (m.total / 1048576).toFixed(0) + ' MB'; }
+   if (m.type === 'section') { el('status').textContent = 'Step 1 of 2: voicing section ' + (m.index + 1) + ' of ' + m.count + '…'; el('progress').style.width = Math.round(m.index / m.count * 100) + '%'; }
+   if (m.type === 'audio') clips[m.index] = m.samples;
+  });
+  const voiceSeconds = (performance.now() - t0) / 1000;
+  // Step 2: video
+  const tl = timeline(sections, clips);
+  const audio = mixAudio(tl, clips);
+  const t1 = performance.now();
+  const codec = await webCodecsSupport();
+  let path, type;
+  const progress = p => { el('progress').style.width = Math.round(p * 100) + '%'; };
+  if (codec) {
+   el('status').textContent = 'Step 2 of 2: building the video (fast method)…';
+   try { videoBlob = await encodeWebCodecs(tl, audio, codec, fade, progress); path = 'WebCodecs ' + codec; type = 'video/mp4'; }
+   catch (e) { console.warn('WebCodecs failed, falling back', e); videoBlob = null; path = 'WebCodecs failed (' + (e.message || e) + '), fell back'; }
+  }
+  if (!videoBlob) {
+   el('status').textContent = 'Step 2 of 2: recording the video in real time… keep this screen open.';
+   const r = await encodeRecorder(tl, audio, fade, progress);
+   videoBlob = r.blob; type = r.type; path = (path ? path + ' to ' : '') + 'MediaRecorder ' + r.type;
+  }
+  const videoSeconds = (performance.now() - t1) / 1000;
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = URL.createObjectURL(videoBlob);
+  el('video').src = videoUrl;
+  const ext = /mp4/.test(type) ? 'mp4' : 'webm';
+  el('download').href = videoUrl;
+  el('download').download = 'MPI-test-video.' + ext;
+  el('out').hidden = false;
+  el('progress').style.width = '100%';
+  el('status').textContent = 'Done. Play it below, then save it to the phone.';
+  showResults({
+   'Voice': 'Puck + 10% Michael, pace 1.1',
+   'Video length': tl.total.toFixed(1) + ' s',
+   'Voice made in': voiceSeconds.toFixed(1) + ' s',
+   'Video built in': videoSeconds.toFixed(1) + ' s',
+   'Total wait': ((performance.now() - t0) / 1000).toFixed(1) + ' s',
+   'Method': path,
+   'File': ext.toUpperCase() + ', ' + (videoBlob.size / 1048576).toFixed(1) + ' MB',
+   'Sections (s)': tl.segs.map(s => s.audioSeconds.toFixed(1)).join('/')
+  });
+  if (ext !== 'mp4') el('error').textContent = 'This phone made a WebM file, not MP4. Tekion may not accept it; note this in the results.';
+ } catch (e) {
+  el('status').textContent = 'Stopped.';
+  el('error').textContent = 'Error: ' + (e && e.message ? e.message : e);
+ } finally {
+  clearInterval(tick);
+  el('elapsed').textContent = '';
+  el('go').disabled = false;
+  try { await lock?.release(); } catch {}
+ }
+};
+
+el('save').onclick = async () => {
+ if (!videoBlob) return;
+ const name = el('download').download;
+ const file = new File([videoBlob], name, { type: videoBlob.type });
+ if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+ }
+ el('download').click();
+};
+
+el('clear').onclick = () => {
+ if (videoUrl) URL.revokeObjectURL(videoUrl);
+ videoUrl = null; videoBlob = null;
+ el('video').removeAttribute('src'); el('video').load();
+ el('out').hidden = true;
+ photos.forEach(p => p && p.close && p.close());
+ useSamples();
+ g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+ el('status').textContent = 'Cleared. The video and photos are gone from the app. Delete the saved copy from the phone after the Tekion upload.';
+};
+
+el('copy').onclick = async () => {
+ const text = ['Sewell MPI video test results', ...Object.entries(result).map(([k, v]) => k + ': ' + v)].join('\n');
+ try { await navigator.clipboard.writeText(text); el('copied').textContent = 'Copied. Paste it into the chat.'; }
+ catch { el('copied').textContent = text; }
+};
+g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+// Test hooks for automated checks (no effect on normal use)
+window.__mpi = { buildSections, timeline, mixAudio, webCodecsSupport, encodeWebCodecs, encodeRecorder, frameAt, photos: () => photos };
+</script>
+</body>
+</html>
