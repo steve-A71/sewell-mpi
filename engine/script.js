@@ -138,7 +138,8 @@ export function buildScript(insp, dealer, closingLine) {
   sent.push(...concernSentences(st.concerns, where));
   if (!sent.length) continue;
   const photos = (st.photos || []).filter(Boolean);
-  if (!photos.length) issues.push(where + ': add a photo.');
+  // A section photo is needed only when something is said without its own concern photo.
+  if (!photos.length && sent.some(x => !x.photos)) issues.push(where + ': add a photo.');
   out.push({ id: def.id, label: where, photos, sentences: sent });
  }
  // Inspection points the technician added for this vehicle
