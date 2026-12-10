@@ -34,6 +34,7 @@
 | 2026-12-10 | 3.0 app: wash point Fleet only (final) | Per Steve: wash photos and wording are only for Sewell Fleet Management vehicles; other guests get the wash as an RO line item, not in the video. Removed the other-guest version; button shows only for Fleet vehicles; unchecking Fleet offers to remove the point; video blocked if one is left on a non-Fleet vehicle. | Syntax checked; script rule tested both ways. |
 | 2026-12-10 | Card background locked to black | Per Steve: black Sewell card only. Removed the background choice from the app and the video test. | Syntax checked. |
 | 2026-12-10 | 3.0 app: guest greeting | Permanent rule from Steve: no VIN or customer PI; only Mr./Mrs./Ms. plus last name. Added optional title and last-name fields; greeting becomes "Hello Mr. Smith." Sentence splitter no longer breaks after Mr./Mrs./Ms. | Node test below. |
+| 2026-12-10 | 3.0 app: title pronunciation | Spoken forms for Mr. (Mister), Mrs. (Missus) and Ms. (Mizz); the voice engine's own rule would otherwise say "Miss" for Ms. | Text rule; sentence splitting after titles already tested. |
 
 ## Future entries (copy per revision)
 - Date / version:

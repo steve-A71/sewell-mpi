@@ -155,6 +155,7 @@ const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, sp
 const SAY = [
  [/\bSewell\b/g, 'Sool'],
  [/\b(F|E|Transit)[- ]?([1-9])50\b/gi, (m, l, d) => (l.length > 1 ? 'Transit' : l.toUpperCase()) + ' ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
+ [/\bMrs\.\s/g, 'Missus '], [/\bMr\.\s/g, 'Mister '], [/\bMs\.\s/g, 'Mizz '],
  [/\bMach-E\b/gi, 'Mach E'], [/\bBEV\b/g, 'B E V'], [/\bMPI\b/g, 'M P I'], [/\bBMW\b/g, 'B M W'], [/\bGMC\b/g, 'G M C']
 ];
 const spoken = t => SAY.reduce((s, [re, rep]) => s.replace(re, rep), t);
