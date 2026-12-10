@@ -52,16 +52,25 @@ async function voiceData(name) {
  await cache.put(VOICE_URL(name), new Response(buf.slice(0)));
  return new Float32Array(buf);
 }
+// The library's voice list is frozen, so blended names are accepted through a check of our own.
+const blends = new Set();
+function allowBlends(tts) {
+ if (tts._blendAware) return;
+ const check = tts._validate_voice.bind(tts);
+ tts._validate_voice = v => blends.has(v) ? v.at(0) : check(v);
+ tts._blendAware = true;
+}
 async function blendVoice(tts, base, mix, amount) {
  if (!mix || amount <= 0) return base;
+ allowBlends(tts);
  const name = `${base}_x_${mix}_${Math.round(amount * 100)}`;
- if (tts.voices[name]) return name;
+ if (blends.has(name)) return name;
  const [a, b] = await Promise.all([voiceData(base), voiceData(mix)]);
  const out = new Float32Array(a.length);
  for (let i = 0; i < a.length; i++) out[i] = (1 - amount) * a[i] + amount * b[i];
  const cache = await caches.open('kokoro-voices');
  await cache.put(VOICE_URL(name), new Response(out.buffer));
- tts.voices[name] = { ...tts.voices[base], name };
+ blends.add(name);
  return name;
 }
 
