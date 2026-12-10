@@ -30,6 +30,7 @@
 | 2026-12-10 | 3.0 app: wash-required point | One-tap "Wash required before repair" inspection point with ready-made wording (opening per Steve: "Before we can complete the diagnosis and repair"); technician adds the photo and can edit the wording. | Syntax checked. |
 | 2026-12-10 | 3.0 app: wash wording | Second sentence of the wash-required point changed per Steve to "This allows our technicians to diagnose correctly and avoid repeat diagnoses." | Text change only. |
 | 2026-12-10 | 3.0 app: Fleet Management only | Added "Sewell Fleet Management vehicle" checkbox in Vehicle. The wash-required button shows only when it is checked; unchecking offers to remove the point, and the script blocks the video if a wash point is left on a non-fleet vehicle. | Syntax checked; script builder test below. |
+| 2026-12-10 | 3.0 app: wash point for all vehicles | One wash button for every vehicle; the Fleet Management checkbox picks the Fleet version (approved) or the other-guest version (proposed: ends "Your service advisor will go over the wash with you."). Changing the checkbox switches an unedited wash point. Removed the Fleet-only block. | Syntax checked. |
 
 ## Future entries (copy per revision)
 - Date / version:
