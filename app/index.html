@@ -76,8 +76,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div><label class="f" for="vehicle">Year and model</label><input id="vehicle" placeholder="2022 F-150" autocomplete="off"></div>
   <div><label class="f" for="miles">Mileage</label><input id="miles" inputmode="numeric" autocomplete="off"></div>
  </div>
+ <div class="row">
+  <div><label class="f" for="guestTitle">Guest greeting (optional)</label><select id="guestTitle"><option value="">None</option><option>Mr.</option><option>Mrs.</option><option>Ms.</option></select></div>
+  <div><label class="f" for="guestLast">Last name only</label><input id="guestLast" autocomplete="off" autocapitalize="words"></div>
+ </div>
  <label class="toggle" style="margin-top:10px"><input type="checkbox" id="fleet"> Sewell Fleet Management vehicle</label>
- <p class="hint">No customer name, VIN, RO number or plate is needed. Everything stays on this phone.</p>
+ <p class="hint">Only a title and last name may be used. No first name, VIN, RO number, plate or other customer details. Everything stays on this phone.</p>
 </section>
 
 <div id="checks"></div>
@@ -143,7 +147,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=2';
-import { LAYOUTS, TIRE_RECS, BRAKE_STATUS, buildScript, sentencesOf } from '../engine/script.js?v=5';
+import { LAYOUTS, TIRE_RECS, BRAKE_STATUS, buildScript, sentencesOf } from '../engine/script.js?v=6';
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=1';
 
 const el = id => document.getElementById(id);
@@ -291,6 +295,7 @@ function render() {
  el('additionalPhotos').innerHTML = listPhotos('ad_', 'Additional findings', insp.additional.photos, 3);
  // header values
  el('fleet').checked = !!insp.fleet; el('addWash').hidden = !insp.fleet;
+ el('guestTitle').value = insp.guestTitle || ''; el('guestLast').value = insp.guestLast || '';
  el('tech').value = insp.tech; el('vehicle').value = insp.vehicle; el('miles').value = insp.miles; el('mode').value = insp.mode; el('additional').value = insp.additional.text;
  updateScript();
 }
@@ -328,6 +333,7 @@ document.addEventListener('input', e => {
  else if (d.cpoint) insp.custom[+d.cpoint].text = e.target.value;
  else if (e.target.id === 'tech') { insp.tech = e.target.value; try { localStorage.setItem('mpi-tech', insp.tech); } catch {} }
  else if (e.target.id === 'vehicle') insp.vehicle = e.target.value;
+ else if (e.target.id === 'guestLast') insp.guestLast = e.target.value;
  else if (e.target.id === 'miles') insp.miles = e.target.value;
  else if (e.target.id === 'additional') insp.additional.text = e.target.value;
  else return;
@@ -336,6 +342,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
  const d = e.target.dataset;
  if (e.target.id === 'trec') insp.tires.rec = e.target.value;
+ else if (e.target.id === 'guestTitle') insp.guestTitle = e.target.value;
  else if (d.inc) insp.sections[d.inc].include = e.target.checked;
  else if (d.ne) insp.sections[d.ne].notEquipped = e.target.checked;
  else return;

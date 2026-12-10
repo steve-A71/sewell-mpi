@@ -41,7 +41,8 @@ export const BRAKE_STATUS = [
 ];
 
 // ---------- Text helpers ----------
-export const sentencesOf = t => (t || '').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+// Split into sentences, but not after a courtesy title (Mr. Smith).
+export const sentencesOf = t => (t || '').split(/(?<!\b(?:Mr|Mrs|Ms)\.)(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
 export function sentence(t) {
  t = (t || '').trim().replace(/\s+/g, ' ');
  if (!t) return '';
@@ -71,7 +72,10 @@ export function buildScript(insp, dealer, closingLine) {
  const issues = [], out = [];
  const tech = clean(insp.tech), vehicle = clean(insp.vehicle), miles = clean(insp.miles).replace(/[,\s]/g, '');
  if (miles && !/^\d+$/.test(miles)) issues.push('Mileage: use digits only.');
- const greet = 'Hello. ' + (tech || 'Our technician') + ' completed the multi-point inspection on your ' + (vehicle || 'vehicle') + (miles ? ' at ' + Number(miles).toLocaleString('en-US') + ' miles' : '') + '. Let’s take a look at the findings.';
+ // Guest: courtesy title and last name only (house rule: no other customer details).
+ const last = clean(insp.guestLast).replace(/[^A-Za-z' -]/g, '').trim();
+ const guest = last && ['Mr.', 'Mrs.', 'Ms.'].includes(insp.guestTitle) ? ' ' + insp.guestTitle + ' ' + last[0].toUpperCase() + last.slice(1) : '';
+ const greet = 'Hello' + guest + '. ' + (tech || 'Our technician') + ' completed the multi-point inspection on your ' + (vehicle || 'vehicle') + (miles ? ' at ' + Number(miles).toLocaleString('en-US') + ' miles' : '') + '. Let’s take a look at the findings.';
  out.push({ id: 'greeting', label: 'Greeting', card: true, photos: [], sentences: sentencesOf(greet).map(text => ({ text })) });
 
  const concernSentences = (concerns, where) => {
