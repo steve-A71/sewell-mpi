@@ -76,6 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div><label class="f" for="vehicle">Year and model</label><input id="vehicle" placeholder="2022 F-150" autocomplete="off"></div>
   <div><label class="f" for="miles">Mileage</label><input id="miles" inputmode="numeric" autocomplete="off"></div>
  </div>
+ <label class="toggle" style="margin-top:10px"><input type="checkbox" id="fleet"> Sewell Fleet Management vehicle</label>
  <p class="hint">No customer name, VIN, RO number or plate is needed. Everything stays on this phone.</p>
 </section>
 
@@ -86,7 +87,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  <p class="hint">For anything this vehicle needs that is not listed above. It is spoken exactly as you write it.</p>
  <div id="custom"></div>
  <button class="add" id="addCustom">+ Add inspection point</button>
- <button class="add" id="addWash">+ Wash required before repair</button>
+ <button class="add" id="addWash" hidden>+ Wash required before repair (Fleet Management)</button>
 </section>
 
 <section class="card">
@@ -144,7 +145,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=2';
-import { LAYOUTS, TIRE_RECS, BRAKE_STATUS, buildScript, sentencesOf } from '../engine/script.js?v=2';
+import { LAYOUTS, TIRE_RECS, BRAKE_STATUS, buildScript, sentencesOf } from '../engine/script.js?v=3';
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=1';
 
 const el = id => document.getElementById(id);
@@ -291,6 +292,7 @@ function render() {
   + '<div class="photos">' + listPhotos('cp' + i + '_', (c.title || 'Added point'), c.photos, 3) + '</div></div>').join('');
  el('additionalPhotos').innerHTML = listPhotos('ad_', 'Additional findings', insp.additional.photos, 3);
  // header values
+ el('fleet').checked = !!insp.fleet; el('addWash').hidden = !insp.fleet;
  el('tech').value = insp.tech; el('vehicle').value = insp.vehicle; el('miles').value = insp.miles; el('mode').value = insp.mode; el('additional').value = insp.additional.text;
  updateScript();
 }
@@ -351,7 +353,12 @@ el('mode').onchange = () => {
 el('addCustom').onclick = () => { insp.custom.push({ title: '', text: '', photos: [] }); changed(true); };
 // Ready-made points: wording approved by Steve; the technician still adds the photo.
 const WASH = 'Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This allows our technicians to diagnose correctly and avoid repeat diagnoses. Thank you for your understanding.';
-el('addWash').onclick = () => { insp.custom.push({ title: 'Wash required before repair', text: WASH, photos: [] }); changed(true); };
+el('addWash').onclick = () => { insp.custom.push({ title: 'Wash required before repair', text: WASH, photos: [], fleetOnly: true }); changed(true); };
+el('fleet').onchange = () => {
+ insp.fleet = el('fleet').checked;
+ if (!insp.fleet && insp.custom.some(c => c.fleetOnly) && confirm('The wash-required point is only for Sewell Fleet Management vehicles. Remove it?')) insp.custom = insp.custom.filter(c => !c.fleetOnly);
+ changed(true);
+};
 
 // Store and options (remembered on this phone)
 el('dealer').innerHTML = DEALERS.map(d => '<option value="' + d.id + '">' + esc(d.name) + '</option>').join('');

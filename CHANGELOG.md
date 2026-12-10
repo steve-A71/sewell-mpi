@@ -29,6 +29,7 @@
 | 2026-12-10 | 3.0 app: first PC run | A section whose only sentences are concerns no longer asks for a separate section photo (the concern photo is what is shown). | Steve's PC, Claude app browser: full Conventional test inspection with 15 test photos and a pinion-seal concern. Narration was voiced in the background while the inspection sat open (10 of 10 sections ready before tapping Make video); wait after tapping Make video: 9 s. MP4 1080 x 1920, 67.6 s; concern photo on screen 44.3 to 46.3 s while its sentence plays. |
 | 2026-12-10 | 3.0 app: wash-required point | One-tap "Wash required before repair" inspection point with ready-made wording (opening per Steve: "Before we can complete the diagnosis and repair"); technician adds the photo and can edit the wording. | Syntax checked. |
 | 2026-12-10 | 3.0 app: wash wording | Second sentence of the wash-required point changed per Steve to "This allows our technicians to diagnose correctly and avoid repeat diagnoses." | Text change only. |
+| 2026-12-10 | 3.0 app: Fleet Management only | Added "Sewell Fleet Management vehicle" checkbox in Vehicle. The wash-required button shows only when it is checked; unchecking offers to remove the point, and the script blocks the video if a wash point is left on a non-fleet vehicle. | Syntax checked; script builder test below. |
 
 ## Future entries (copy per revision)
 - Date / version:

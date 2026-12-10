@@ -48,7 +48,7 @@ When an item has a concern, the good items in that section are still named in on
 |---|---|---|
 | Wash required before repair | "Before we can complete the diagnosis and repair, the vehicle will need to be washed to remove the mud and debris from the area. This allows our technicians to diagnose correctly and avoid repeat diagnoses. Thank you for your understanding." | 2026-12-10 (wording approved by Steve; pending his listen) |
 
-The technician adds a photo of the mud or debris; the wording can be edited per vehicle.
+Used only on Sewell Fleet Management vehicles (a Sewell Family of Companies subsidiary): the button appears only when the vehicle is marked "Sewell Fleet Management vehicle". The technician adds a photo of the mud or debris; the wording can be edited per vehicle.
 
 ## Grouped readings (tires and brake linings)
 
