@@ -65,7 +65,7 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
 <p><small>Shown during the greeting and the closing. The Sewell Family of Companies logo and tree are built in; the buttons let you try other logo files from this phone.</small></p>
 <div class="row"><button id="pickMain">Main logo (center)</button><button id="pickCorner">Corner logo (right of the name)</button></div>
 <input id="mainFile" type="file" accept="image/*" hidden><input id="cornerFile" type="file" accept="image/*" hidden>
-<div class="row"><label for="cornerText">Corner name</label><input id="cornerText" value="Sewell Ford Lincoln" style="flex:1"></div>
+<div class="row"><label for="dealer">Your store</label><select id="dealer" style="flex:1"></select></div>
 <div class="row"><label for="cardBg">Background</label><select id="cardBg" style="flex:1"><option value="#000000">Black</option><option value="#ffffff">White</option><option value="#102c4c">Navy</option></select></div>
 <canvas id="cardPreview" width="1080" height="1920" style="display:block;width:135px;height:240px;margin:8px auto;border:1px solid #dae3eb;border-radius:6px"></canvas>
 </section>
@@ -109,6 +109,7 @@ video{display:block;width:100%;max-width:300px;margin:10px auto;border-radius:8p
 </main>
 <script type="module">
 import { Muxer, ArrayBufferTarget } from '../lib/mp4-muxer-5.2.2.mjs';
+import { DEALERS, closingLine } from '../engine/dealers.js?v=2';
 const el = id => document.getElementById(id);
 
 // ---------- Locked narration settings (see NARRATION-STANDARD.md) ----------
@@ -118,7 +119,9 @@ const SAY = [
  [/\b(F|E|Transit)[- ]?([1-9])50\b/gi, (m, l, d) => (l.length > 1 ? 'Transit' : l.toUpperCase()) + ' ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
  [/\bMach-E\b/gi, 'Mach E'],
  [/\bBEV\b/g, 'B E V'],
- [/\bMPI\b/g, 'M P I']
+ [/\bMPI\b/g, 'M P I'],
+ [/\bBMW\b/g, 'B M W'],
+ [/\bGMC\b/g, 'G M C']
 ];
 const spoken = t => SAY.reduce((s, [re, rep]) => s.replace(re, rep), t);
 
@@ -133,6 +136,11 @@ function grouped([lf, rf, lr, rr], noun) {
 }
 const reading = prefix => [0, 1, 2, 3].map(i => el(prefix + i).value.trim() || '?');
 
+// ---------- Store (remembered on this phone) ----------
+el('dealer').innerHTML = DEALERS.map(d => '<option value="' + d.id + '">' + d.name + '</option>').join('');
+try { const saved = localStorage.getItem('mpi-dealer'); if (saved && DEALERS.some(d => d.id === saved)) el('dealer').value = saved; } catch {}
+const dealer = () => DEALERS.find(d => d.id === el('dealer').value) || DEALERS[0];
+
 // ---------- Test inspection: sections, photo slots ----------
 const SLOTS = ['Tire LF', 'Tire RF', 'Tire LR', 'Tire RR', 'Brake LF', 'Brake RF', 'Brake LR', 'Brake RR', 'Front suspension', 'Rear suspension', 'Leaks', 'Air filter', 'Wipers'];
 // 13 photo slots + extras would follow; greeting and closing are black.
@@ -146,7 +154,7 @@ function buildSections() {
   { id: 'leaks', label: 'Leaks', slots: [10], text: 'We found no visible leaks in the engine compartment.' },
   { id: 'air-filter', label: 'Air filter', slots: [11], text: 'You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.' },
   { id: 'wipers', label: 'Wipers', slots: [12], text: 'Your wiper blades are in good condition.' },
-  { id: 'closing', label: 'Closing', slots: [], text: 'Thank you for choosing Sewell Ford for your vehicle’s needs. Your service advisor can review the findings with you and answer any questions.' }
+  { id: 'closing', label: 'Closing', slots: [], text: closingLine(dealer()) }
  ];
 }
 function showScript() {
@@ -233,8 +241,14 @@ async function makeCard() {
  const margin = 64, base = 1920 - margin, logoH = 130;
  let right = 1080 - margin;
  if (corner) { const [w, h] = fit(corner, 220, logoH); x.drawImage(corner, right - w, base - h, w, h); right -= w + 28; }
- const name = el('cornerText').value.trim();
- if (name) { x.fillStyle = dark ? '#ffffff' : '#102c4c'; x.font = 'bold 48px Arial'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(name, right, base - (corner ? logoH / 2 - 16 : 8)); }
+ const name = dealer().name;
+ if (name) {
+  // Shrink the name until it fits beside the tree.
+  let size = 48; x.font = 'bold ' + size + 'px Arial';
+  while (size > 30 && x.measureText(name).width > right - margin) { size -= 2; x.font = 'bold ' + size + 'px Arial'; }
+  x.fillStyle = dark ? '#ffffff' : '#102c4c'; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
+  x.fillText(name, right, base - (corner ? logoH / 2 - 16 : 8));
+ }
  CARD && CARD.close && CARD.close();
  CARD = await createImageBitmap(c);
  const pv = el('cardPreview').getContext('2d'); pv.clearRect(0, 0, 1080, 1920); pv.drawImage(CARD, 0, 0);
@@ -243,7 +257,7 @@ el('pickMain').onclick = () => el('mainFile').click();
 el('pickCorner').onclick = () => el('cornerFile').click();
 el('mainFile').onchange = async () => { const f = el('mainFile').files[0]; if (f) { mainLogo = await loadLogo(f); await makeCard(); } };
 el('cornerFile').onchange = async () => { const f = el('cornerFile').files[0]; if (f) { cornerLogo = await loadLogo(f); await makeCard(); } };
-el('cornerText').oninput = makeCard;
+el('dealer').onchange = () => { try { localStorage.setItem('mpi-dealer', el('dealer').value); } catch {} makeCard(); showScript(); };
 el('cardBg').onchange = makeCard;
 await makeCard();
 

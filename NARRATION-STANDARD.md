@@ -38,7 +38,11 @@ Approved by ear on Steve's iPhone on 2026-12-10: grouped tire line and "Both fro
 
 ## Pronunciation substitutions (spoken only)
 
-Sewell → "Sool"; Ford "fifty" models, with or without a hyphen and in any letter case: F-150 through F-750 → "F one-fifty" … "F seven-fifty", E-350 and E-450 → "E three-fifty" / "E four-fifty", Transit-150/250/350 → "Transit one-fifty" etc. (F-600 is left alone: "F six hundred" is how it is said); Mach-E → "Mach E"; BEV → "B E V"; MPI → "M P I". Kept in the dealer settings file.
+Sewell → "Sool"; Ford "fifty" models, with or without a hyphen and in any letter case: F-150 through F-750 → "F one-fifty" … "F seven-fifty", E-350 and E-450 → "E three-fifty" / "E four-fifty", Transit-150/250/350 → "Transit one-fifty" etc. (F-600 is left alone: "F six hundred" is how it is said); Mach-E → "Mach E"; BEV → "B E V"; MPI → "M P I"; BMW → "B M W"; GMC → "G M C". Kept in the dealer settings file.
+
+## Stores
+
+The technician picks their store once on each phone; the app remembers it. The store name appears in the lower right of the intro and closing card (shrunk to fit), and the closing line says "Thank you for choosing <store> for your vehicle's needs." Stores: Sewell Ford Lincoln (closing says "Sewell Ford"), Sewell BMW of The Permian Basin, Sewell Chrysler Dodge Jeep Ram, Sewell Cadillac of Midland, Sewell Buick GMC of Midland, Sewell Chevrolet GMC. List kept in `engine/dealers.js`.
 
 ## Dealer settings (one file per store)
 
