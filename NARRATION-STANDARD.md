@@ -38,7 +38,7 @@ Approved by ear on Steve's iPhone on 2026-12-10: grouped tire line and "Both fro
 
 ## Pronunciation substitutions (spoken only)
 
-Sewell → "Sool"; F-150 (and F-250, F-350 …) → "F one-fifty"; Mach-E → "Mach E"; BEV → "B E V"; MPI → "M P I". Kept in the dealer settings file.
+Sewell → "Sool"; Ford "fifty" models, with or without a hyphen and in any letter case: F-150 through F-750 → "F one-fifty" … "F seven-fifty", E-350 and E-450 → "E three-fifty" / "E four-fifty", Transit-150/250/350 → "Transit one-fifty" etc. (F-600 is left alone: "F six hundred" is how it is said); Mach-E → "Mach E"; BEV → "B E V"; MPI → "M P I". Kept in the dealer settings file.
 
 ## Dealer settings (one file per store)
 

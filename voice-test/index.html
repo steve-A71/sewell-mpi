@@ -143,7 +143,8 @@ Thank you for choosing Sewell Ford for your vehicle's needs. Your service adviso
 // Spoken-form substitutions applied before the voice engine sees the text.
 const SAY = [
  [/\bSewell\b/g, 'Sool'],
- [/\bF-([1-9])50\b/g, (m, d) => 'F ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
+ // Ford "X50" models: F-150 to F-750, E-350/E-450, Transit-150/250/350, with or without the hyphen
+ [/\b(F|E|Transit)[- ]?([1-9])50\b/gi, (m, l, d) => (l.length > 1 ? 'Transit' : l.toUpperCase()) + ' ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][d] + '-fifty'],
  [/\bMach-E\b/gi, 'Mach E'],
  [/\bBEV\b/g, 'B E V'],
  [/\bMPI\b/g, 'M P I']

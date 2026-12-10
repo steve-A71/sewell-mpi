@@ -14,6 +14,7 @@
 | 2026-12-10 | 3.0 Stage 1 brake wording | Sample narration says "brake linings" instead of "brake pads" (Steve heard "paads" even mid-sentence). | Awaiting Steve's listen on iPhone. |
 | 2026-12-10 | 3.0 Stage 1 grouped readings | Sample narration groups matching readings by axle: "Both front tires are at 7, and both rear tires are at 6"; brakes "Both front linings are at 8. The left rear is at 6, and the right rear is at 5." Grouping rules to be built into the v3 script builder. | Awaiting Steve's listen on iPhone. |
 | 2026-12-10 | Narration standard locked | Added NARRATION-STANDARD.md: voice (Puck + 10% Michael, pace 1.1), "linings" wording and "Brake pads (linings)" screen label, axle-grouped readings, pronunciations, per-dealer settings. | Steve approved "linings" and grouped readings by ear on iPhone: 55.2 s narration made in 137.0 s. |
+| 2026-12-10 | Pronunciation: Ford model numbers | Broadened the "fifty" rule to F-150 through F-750, E-350/E-450 and Transit-150/250/350, with or without hyphen, any case. | Node test: F150, f-150, F 250, E-350, Transit-250 now spoken as "one-fifty" style; F-600 unchanged. |
 
 ## Future entries (copy per revision)
 - Date / version:
