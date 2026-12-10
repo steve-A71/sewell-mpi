@@ -22,6 +22,26 @@ Decisions approved by Steve during Phase 1. The v3 app's script builder and voic
 | Brake monitoring line | "We recommend monitoring brake lining wear at your next service." | 2026-12-10 |
 | Tire unit line | "We measured the tread depth in thirty-seconds of an inch." stated once before the readings | 2026-12-10 |
 
+## Section wording when everything checked is good (locked 2026-12-10)
+
+Conventional and BEV check the same safety items. Each item has its own checkbox; when all items in a section are good, one sentence covers them, using "in good condition".
+
+| Section | Items (each its own checkbox) | Spoken when all good |
+|---|---|---|
+| Front suspension | front suspension; brake lines and hoses; steering components | "Your front suspension, brake lines and hoses, and steering components are in good condition." |
+| Rear suspension | rear suspension; shocks or struts; brake lines and hoses | "Your rear suspension, shocks or struts, and brake lines and hoses are in good condition." |
+| Leaks (conventional) | fluid leaks under the hood | "We found no fluid leaks under the hood." |
+| Fluids (conventional) | fluid levels | "We topped off any fluids that needed it, and all levels are now within range." |
+| Air filter (conventional) | engine air filter | "Your engine air filter is in good condition and can stay in service." |
+| Wipers | wiper blades | "Your wiper blades are in good condition." |
+| Brakes (no action needed) | linings | "Your brake linings can stay in service." |
+| High-voltage battery (BEV) | battery enclosure | "The high-voltage battery enclosure has no visible dents or damage." |
+| Battery cooling (BEV) | cooling system, hoses and piping | "The battery cooling system, hoses and piping are in good condition." |
+
+## Concerns
+
+When an item has a concern, the good items in that section are still named in one sentence (for example "Your rear suspension and shocks or struts are in good condition."), followed by each concern. Each concern needs the technician's own wording and at least one photo of the concern, for example "The rear pinion seal is leaking." with a photo of the leak, or "The left rear axle seal is leaking." with its photo. The app speaks the technician's wording as written (first letter capitalized, period added) and shows the concern photo while that sentence is spoken. The app never writes or changes the substance of a concern; a concern without wording or a photo cannot be added to the video.
+
 ## Grouped readings (tires and brake linings)
 
 Readings are grouped by axle; the simplest true sentence is used. Brake linings follow the same rules with "linings" in place of "tires".

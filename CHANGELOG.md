@@ -24,6 +24,7 @@
 | 2026-12-10 | Video test: card layout | Sewell Family of Companies logo moved to top center (150 px from the top) so the middle of the card stays clear; store name and tree stay bottom right. | Headless Chrome render checked. |
 | 2026-12-10 | Video test: words on screen | Voice worker now voices sentence by sentence and reports each sentence's length. The video shows the sentence being spoken: centered on the intro and closing card, and just below each photo (photo and words centered together). "Show the words on screen" checkbox, on by default. | Headless Chrome: frames rendered for greeting, tires, brakes, air filter and closing with the right sentence in each; no page errors. Real-voice sync check on PC follows. |
 | 2026-12-10 | Video test: words on screen, PC run | No code change. | Steve's PC, full run with real voice: voice 127.0 s (sentence-by-sentence voicing did not slow it down), video built in 7.0 s, MP4 56.6 s, 9.6 MB (words add about 2 MB). Section lengths identical to the earlier run. |
+| 2026-12-10 | Narration standard: section wording and concerns | Locked "in good condition" wording per section; Conventional checks the same safety items as BEV (front: suspension, brake lines and hoses, steering components; rear: suspension, shocks or struts, brake lines and hoses); per-item checkboxes; each concern carries the technician's own wording plus its own photo, shown while that sentence is spoken. | Approved by Steve in chat. To be built in the v3 app. |
 
 ## Future entries (copy per revision)
 - Date / version:
