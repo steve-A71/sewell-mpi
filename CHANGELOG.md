@@ -12,6 +12,7 @@
 | 2026-12-10 | 3.0 Stage 1 voice test, blend | Added voice blend: base voice plus a second voice at 0 to 50 percent (default Puck + 20% Michael); added pace 1.15; Puck is the default voice; sample brake wording changed to "Next, we measured your brake pads in millimeters." to avoid the drawn-out "pads" at the end of a short sentence. | Steve's iPhone at pace 1.05 (silence trimmed): Puck 59.5 s audio in 141.0 s, Fenrir 62.0 s in 140.9 s, Michael 67.9 s in 162.2 s. Blend verified on Steve's PC; see chat. |
 | 2026-12-10 | 3.0 Stage 1 voice chosen | Narration voice set: Puck with 10 percent Michael blend, pace 1.1. Voice test now opens on these settings. | Steve's iPhone: Puck + 10% Michael at 1.1 made 58.2 s of narration in 140.7 s; at 1.05, 59.8 s in 149.6 s. Samsung run still needed to close Phase 1. |
 | 2026-12-10 | 3.0 Stage 1 brake wording | Sample narration says "brake linings" instead of "brake pads" (Steve heard "paads" even mid-sentence). | Awaiting Steve's listen on iPhone. |
+| 2026-12-10 | 3.0 Stage 1 grouped readings | Sample narration groups matching readings by axle: "Both front tires are at 7, and both rear tires are at 6"; brakes "Both front linings are at 8. The left rear is at 6, and the right rear is at 5." Grouping rules to be built into the v3 script builder. | Awaiting Steve's listen on iPhone. |
 
 ## Future entries (copy per revision)
 - Date / version:
