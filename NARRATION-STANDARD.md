@@ -19,28 +19,28 @@ Decisions approved by Steve during Phase 1. The v3 app's script builder and voic
 | Brake term (spoken and written script) | "linings", never "pads" (the voice stretches "pads" to "paads") | 2026-12-10 |
 | Brake label on the technician's screen | "Brake pads (linings)" | 2026-12-10 |
 | Brake section opening | "Next, we measured your brake linings in millimeters." | 2026-12-10 |
-| Brake monitoring line | "We recommend monitoring brake lining wear at your next service." | 2026-12-10 |
 | Tire unit line | "We measured the tread depth in thirty-seconds of an inch." stated once before the readings | 2026-12-10 |
 
-## Section wording when everything checked is good (locked 2026-12-10)
+## Layout matches the Tekion MPI (2026-12-11)
 
-Conventional and BEV check the same safety items. Each item has its own checkbox; when all items in a section are good, one sentence covers them, using "in good condition".
+Per Steve: the app follows the Tekion MPI sheet the technician submits, with the same sections, groups, item names and order, so the video and the sheet show the same findings (the closing tells the guest they match). Target video length: 1 to 1.5 minutes. This replaces the 2026-12-10 section list (front and rear suspension sections, brake lines and hoses, shocks or struts, the single leak and fluid checks, the BEV high-voltage enclosure and battery cooling items), which are not on the Tekion sheet.
 
-| Section | Items (each its own checkbox) | Spoken when all good |
-|---|---|---|
-| Front suspension | front suspension; brake lines and hoses; steering components | "Your front suspension, brake lines and hoses, and steering components are in good condition." |
-| Rear suspension | rear suspension; shocks or struts; brake lines and hoses | "Your rear suspension, shocks or struts, and brake lines and hoses are in good condition." |
-| Leaks (conventional) | fluid leaks under the hood | "We found no fluid leaks under the hood." |
-| Fluids (conventional) | fluid levels | "We topped off any fluids that needed it, and all levels are now within range." |
-| Air filter (conventional) | engine air filter | "Your engine air filter is in good condition and can stay in service." |
-| Wipers | wiper blades | "Your wiper blades are in good condition." |
-| Brakes (no action needed) | linings | "Your brake linings can stay in service." |
-| High-voltage battery (BEV) | battery enclosure | "The high-voltage battery enclosure has no visible dents or damage." |
-| Battery cooling (BEV) | cooling system, hoses and piping | "The battery cooling system, hoses and piping are in good condition." |
+Sections and groups: Tires (Tread Depth LF, RF, LR, RR, optional dual wheels; Tire Pressure, Condition & Age: alignment, balance, rotation needed), Brakes (Brake Pads LF, RF, LR, RR), Interior & Exterior (Lights: three Tekion light items; Wipers), Under Hood (Fluid Levels: oil, cooling system, brake fluid, washer fluid, DEF optional; Filters: cabin and engine air; Belts and cooling system hoses; Battery condition, Good or Now only), Under Vehicle (Steering components, front and rear suspension; Fluid leaks: engine oil, cooling, transmission, differential optional). Battery electric vehicles hide engine-only items (oil level, DEF, engine air filter, belts, engine oil and transmission leaks).
 
-## Concerns
+Ratings match Tekion: Good (green), Soon (yellow), Now (red), N/A. Optional items start as N/A. "All good" buttons set every unrated item in a group or section to Good.
 
-When an item has a concern, the good items in that section are still named in one sentence (for example "Your rear suspension and shocks or struts are in good condition."), followed by each concern. Each concern needs the technician's own wording and at least one photo of the concern, for example "The rear pinion seal is leaking." with a photo of the leak, or "The left rear axle seal is leaking." with its photo. The app speaks the technician's wording as written (first letter capitalized, period added) and shows the concern photo while that sentence is spoken. The app never writes or changes the substance of a concern; a concern without wording or a photo cannot be added to the video.
+| Result | Spoken |
+|---|---|
+| All tires good | "All four tires are in good condition." (with dual wheels: "All of your tires") |
+| Tires or linings Soon / Now | Grouped by axle: "Both front tires will need to be replaced soon." / "The left rear brake lining needs to be replaced now." then "Both rear tires are in good condition." or "The other tires are in good condition." |
+| All linings good | "Your brake linings are in good condition." |
+| Alignment, balance, rotation | Good items are not spoken. "We recommend a tire rotation at this visit." (Now), "… soon." (Soon), combined in one sentence when both |
+| Interior & Exterior good | "Your lights and wiper blades are in good condition." |
+| Under Hood good | "Under the hood, your fluid levels, air filters, belts and hoses, and battery are in good condition." |
+| Under Vehicle good | "Underneath, your steering and suspension are in good condition, and we found no fluid leaks." |
+| Partly good | Whole groups that are good are named by group; otherwise the good items are named one by one; N/A items are not spoken. |
+
+Soon or Now on any other item: the technician may write their own wording; if left blank, the standard wording is used, for example "Your rear lights need attention now.", "We found a differential fluid leak that will need attention soon.", "Your wiper blades are worn, and we recommend replacing them." Each Soon or Now item needs a photo, except alignment, balance and rotation, and filters marked "Recommended from service history (filter not taken out)", which are spoken as "Based on your vehicle's service history, your cabin air filter is due for replacement." (Soon: "will be due for replacement soon"). Sections with nothing but good results do not need a photo; the video shows the Sewell card with the words. An optional section photo can be added.
 
 ## Guest details (permanent rule, 2026-12-10)
 
