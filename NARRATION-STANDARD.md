@@ -78,7 +78,7 @@ Sewell → "Sool"; Ford "fifty" models, with or without a hyphen and in any lett
 
 ## Stores
 
-The technician picks their store once on each phone; the app remembers it. The store name appears in the lower right of the intro and closing card (shrunk to fit), and the closing line says "Thank you for choosing <store> for your vehicle's needs." Stores: Sewell Ford Lincoln (closing says "Sewell Ford"), Sewell BMW of The Permian Basin, Sewell Chrysler Dodge Jeep Ram, Sewell Cadillac of Midland, Sewell Buick GMC of Midland, Sewell Chevrolet GMC. List kept in `engine/dealers.js`.
+The technician picks their store once on each phone; the app remembers it. The store name appears in the lower right of the intro and closing card (shrunk to fit), and the closing line says "Thank you for choosing <store> for your vehicle's needs. These findings match your multi-point inspection sheet, and your service advisor can review them with you and answer any questions." The inspection-sheet sentence was added 2026-12-11 at Steve's request: the guest also receives the Tekion MPI sheet, so the video and the sheet must show the same findings. Stores: Sewell Ford Lincoln (closing says "Sewell Ford"), Sewell BMW of The Permian Basin, Sewell Chrysler Dodge Jeep Ram, Sewell Cadillac of Midland, Sewell Buick GMC of Midland, Sewell Chevrolet GMC. List kept in `engine/dealers.js`.
 
 ## Dealer settings (one file per store)
 

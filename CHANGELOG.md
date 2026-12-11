@@ -39,6 +39,7 @@
 | 2026-12-11 | Disclaimer on the card | Management approved the voice and the disclaimer. The intro and closing card now show, small, above the store name: "Narration is computer-generated from your technician's inspection." | Card render checked below. |
 | 2026-12-11 | 3.0 beta 1 | BETA label and version line; one-time "Get ready" card that downloads and warms up the voice on Wi-Fi (hidden once the voice has worked on that phone); "Report a problem" copies version, phone, browser, store, voice and video timings, status, error and open items, with no guest details. | Headless check below. |
 | 2026-12-11 | 3.0 beta 1: phone layout, home screen | Technician name and vehicle type on their own rows (type no longer cut off at iPhone width). Home-screen install: web app manifest, Sewell tree icons (180, 192, 512), full-screen on iPhone and Android. | Headless at 375 x 812: no element wider than the screen; all buttons at least 40 px tall except checkboxes, which sit inside larger tappable labels. |
+| 2026-12-11 | 3.0 beta 1: closing line | Per Steve: the guest also receives the Tekion inspection sheet, so the closing now says "Thank you for choosing <store> for your vehicle's needs. These findings match your multi-point inspection sheet, and your service advisor can review them with you and answer any questions." Narration standard updated. | Node test: closing correct for all six stores; on the card the longer sentence wraps to 5 lines at full size, inside the words area. |
 
 ## Future entries (copy per revision)
 - Date / version:
