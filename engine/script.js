@@ -23,7 +23,7 @@ export const SECTIONS = [
  { id: 'hood', label: 'Under Hood', lead: 'Under the hood, ', groups: [
   { id: 'fluids', label: 'Fluid Levels', goodSentence: 'We topped off any fluids that needed it, and all levels are now within range.', items: [['oil', 'Engine Oil Level', { noBev: true }], ['coolant', 'Coolant Level'], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
   { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', { history: true }], ['airfilter', 'Engine Air Filter', { history: true, noBev: true }]] },
-  { id: 'belts', label: 'Belts/Hoses/Spark Plugs', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
+  { id: 'belts', label: 'Belts and Hoses', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
   { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { redGreen: true, noBev: true }]] }
  ] },
  { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, groups: [
