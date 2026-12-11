@@ -26,6 +26,10 @@ export async function makeCard({ storeName, background = '#000000' }) {
   x.fillStyle = dark ? '#ffffff' : '#102c4c'; x.textAlign = 'right';
   x.fillText(storeName, right, base - (tree ? logoH / 2 - 16 : 8));
  }
+  // Approved disclaimer, small, above the corner block.
+ x.fillStyle = dark ? 'rgba(255,255,255,0.72)' : 'rgba(16,44,76,0.72)';
+ x.font = '30px Arial'; x.textAlign = 'center';
+ x.fillText('Narration is computer-generated from your technician\u2019s inspection.', W / 2, H - 250);
  const bmp = await createImageBitmap(c);
  bmp.dark = dark;
  return bmp;

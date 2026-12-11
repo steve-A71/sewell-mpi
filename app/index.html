@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sewell Video MPI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Video MPI">
+<meta name="theme-color" content="#102c4c">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;color:#132b45;font:16px Arial,sans-serif}
@@ -62,16 +67,21 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
-<header><span id="voiceBadge">Voice: idle</span><strong>Sewell Video MPI</strong><span id="storeLine">VERSION 3</span></header>
+<header><span id="voiceBadge">Voice: idle</span><strong>Sewell Video MPI <small style="color:#f2a900;font-size:12px">BETA</small></strong><span id="storeLine">VERSION 3</span></header>
 <main>
+
+<section class="card" id="readyCard" hidden>
+ <div class="head"><h2>Get ready (one time per phone)</h2></div>
+ <p class="hint">Download the voice now, on Wi-Fi, so it is ready before your first RO. About 90 MB. Keep this screen open until it says ready.</p>
+ <button class="primary" id="getReady">Download the voice</button>
+ <p id="readyStatus" class="hint"></p>
+</section>
 
 <section class="card">
  <div class="head"><h2>Vehicle</h2></div>
  <label class="f" for="dealer">Your store</label><select id="dealer"></select>
- <div class="row">
-  <div><label class="f" for="tech">Technician first name</label><input id="tech" autocomplete="off"></div>
-  <div><label class="f" for="mode">Vehicle type</label><select id="mode"><option value="conv">Gas / diesel / hybrid</option><option value="bev">Battery electric (BEV)</option></select></div>
- </div>
+ <label class="f" for="tech">Technician first name</label><input id="tech" autocomplete="off">
+ <label class="f" for="mode">Vehicle type</label><select id="mode"><option value="conv">Gas, diesel or hybrid</option><option value="bev">Battery electric (BEV)</option></select>
  <div class="row">
   <div><label class="f" for="vehicle">Year and model</label><input id="vehicle" placeholder="2022 F-150" autocomplete="off"></div>
   <div><label class="f" for="miles">Mileage</label><input id="miles" inputmode="numeric" autocomplete="off"></div>
@@ -134,7 +144,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <button id="saveFile">Save inspection backup</button>
   <button id="openFile">Open a saved inspection (version 2 or 3)</button>
   <button id="finish" style="color:#b3261e">Finish and clear</button>
+  <button id="report">Report a problem</button>
  </div>
+ <p class="hint" id="reportOut"></p>
+ <p class="hint">Sewell Video MPI version <span id="ver"></span></p>
  <p class="hint">The app also keeps your work on this phone while you go, in case the page reloads. Finish and clear removes it.</p>
 </section>
 
@@ -148,9 +161,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=2';
 import { LAYOUTS, TIRE_RECS, BRAKE_STATUS, buildScript, sentencesOf } from '../engine/script.js?v=6';
-import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=1';
+import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=2';
 
 const el = id => document.getElementById(id);
+const VERSION = '3.0 beta 1 (2026-12-11)';
+const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
  [/\bSewell\b/g, 'Sool'],
@@ -422,7 +437,7 @@ function pump() {
  working = { key };
  worker.onmessage = ({ data }) => {
   if (data.type === 'download') status('Downloading voice engine (one time)… ' + (data.loaded / 1048576).toFixed(0) + ' of ' + (data.total / 1048576).toFixed(0) + ' MB');
-  if (data.type === 'audio') voiceCache.set(key, { samples: data.samples, lengths: data.sentenceLengths });
+  if (data.type === 'audio') { voiceCache.set(key, { samples: data.samples, lengths: data.sentenceLengths }); markReady(); }
   if (data.type === 'error') { el('err').textContent = 'Voice: ' + data.message; working = null; pump(); }
   if (data.type === 'done') { working = null; pump(); }
  };
@@ -482,6 +497,7 @@ el('make').onclick = async () => {
   video = { blob: res.blob, url: URL.createObjectURL(res.blob), name };
   el('video').src = video.url; el('dl').href = video.url; el('dl').download = name;
   el('out').hidden = false; el('progress').style.width = '100%';
+  Object.assign(timings, { video: tl.total.toFixed(1) + ' s', narrationWait: voiceWait.toFixed(1) + ' s', build: ((performance.now() - t1) / 1000).toFixed(1) + ' s', totalWait: ((performance.now() - t0) / 1000).toFixed(1) + ' s', method: res.method, size: (res.blob.size / 1048576).toFixed(1) + ' MB' });
   status('Done: ' + tl.total.toFixed(0) + ' s video. Waited ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s (narration ' + voiceWait.toFixed(0) + ' s, video ' + ((performance.now() - t1) / 1000).toFixed(0) + ' s, ' + res.method + ').');
   if (ext !== 'mp4') el('err').textContent = 'This phone made a WebM file. Tekion may not accept it.';
  } catch (e) {
@@ -594,6 +610,34 @@ el('finish').onclick = async () => {
  try { await dbDo('readwrite', s => s.delete('current')); } catch {}
  insp = blank(insp.mode); voiceCache.clear(); changed(true);
  status('Cleared. Remember to delete the saved video from the phone after the Tekion upload.');
+};
+
+// ================= Get ready, report =================
+function markReady() { try { localStorage.setItem('mpi-voice-ready', '1'); } catch {} el('readyCard').hidden = true; }
+try { el('readyCard').hidden = localStorage.getItem('mpi-voice-ready') === '1'; } catch { el('readyCard').hidden = false; }
+el('getReady').onclick = () => {
+ if (working) { el('readyStatus').textContent = 'The voice is already loading in the background. Keep this screen open.'; return; }
+ el('getReady').disabled = true; el('readyStatus').textContent = 'Downloading and warming up the voice…';
+ if (!worker) { worker = new Worker('../engine/voice-worker.js?v=2', { type: 'module' }); worker.onerror = e => { el('readyStatus').textContent = 'Could not load the voice: ' + (e.message || 'error') + '. Check Wi-Fi and try again.'; el('getReady').disabled = false; }; }
+ const prev = worker.onmessage;
+ working = { key: 'warmup' };
+ worker.onmessage = ({ data }) => {
+  if (data.type === 'download') el('readyStatus').textContent = 'Downloading the voice… ' + (data.loaded / 1048576).toFixed(0) + ' of ' + (data.total / 1048576).toFixed(0) + ' MB';
+  if (data.type === 'error') { el('readyStatus').textContent = 'Could not load the voice: ' + data.message + '. Check Wi-Fi and try again.'; el('getReady').disabled = false; working = null; pump(); }
+  if (data.type === 'done') { el('readyStatus').textContent = 'Ready.'; markReady(); working = null; pump(); }
+ };
+ worker.postMessage({ sections: [['Ready.']], voice: VOICE.voice, speed: VOICE.speed, kind: VOICE.kind, blend: VOICE.blend });
+};
+el('ver').textContent = VERSION;
+el('report').onclick = async () => {
+ const ua = navigator.userAgent;
+ const phone = /iPhone|iPad/.test(ua) ? 'iPhone iOS ' + ((ua.match(/OS (\d+[_\d]*)/) || [])[1] || '?').replace(/_/g, '.') : /Android/.test(ua) ? 'Android ' + ((ua.match(/Android ([\d.]+)/) || [])[1] || '') + ' ' + ((ua.match(/; ([^;)]+) Build/) || [])[1] || '') : 'Other';
+ const lines = ['Sewell Video MPI problem report', 'Version: ' + VERSION, 'Phone: ' + phone, 'Browser: ' + (/CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Other'), 'CPU cores: ' + (navigator.hardwareConcurrency || '?'),
+  'Store: ' + dealer().name, 'Vehicle type: ' + insp.mode, 'Voice: ' + el('voiceBadge').textContent, 'Status: ' + el('status').textContent, 'Error: ' + (el('err').textContent || 'none'),
+  'Last video: ' + (Object.keys(timings).length ? Object.entries(timings).map(([k, v]) => k + ' ' + v).join(', ') : 'none'), 'Open items: ' + (script.issues.length ? script.issues.join(' | ') : 'none'), 'What happened: '];
+ const text = lines.join('\n');
+ try { await navigator.clipboard.writeText(text); el('reportOut').textContent = 'Copied. Paste it in a text to Steve and add what happened. No guest details are included.'; }
+ catch { el('reportOut').textContent = text; }
 };
 
 // ================= Start =================

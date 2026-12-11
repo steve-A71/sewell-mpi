@@ -48,7 +48,7 @@ No VIN or customer-identifiable information is used. The only guest detail allow
 
 ## Intro and closing card (locked 2026-12-10)
 
-Black background only. Sewell Family of Companies logo (white) top center; the store name with the Sewell tree to its right in the bottom-right corner; the greeting and closing words centered.
+Black background only. Approved by management 2026-12-11 with the voice and the disclaimer. Disclaimer shown on the intro and closing card: "Narration is computer-generated from your technician's inspection." Sewell Family of Companies logo (white) top center; the store name with the Sewell tree to its right in the bottom-right corner; the greeting and closing words centered.
 
 ## Ready-made inspection points
 
