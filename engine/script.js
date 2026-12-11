@@ -7,6 +7,7 @@
 //  noBev: not shown on battery electric vehicles
 //  redGreen: Good or Now only (Tekion battery)
 //  history: can be recommended from service history without a photo (filters)
+//  extra: kept in the app but not on the Tekion sheet; bevOnly: battery electric vehicles only
 export const SECTIONS = [
  { id: 'tires', label: 'Tires', groups: [
   { id: 'tread', label: 'Tread Depth', kind: 'tread', items: [['tread_lf', 'Left Front'], ['tread_rf', 'Right Front'], ['tread_lr', 'Left Rear'], ['tread_rr', 'Right Rear'], ['tread_dr', 'Dual Wheel (Right Side)', { opt: 'dual' }], ['tread_dl', 'Dual Wheel (Left Side)', { opt: 'dual' }]] },
@@ -17,23 +18,24 @@ export const SECTIONS = [
  ] },
  { id: 'ie', label: 'Interior & Exterior', lead: '', groups: [
   { id: 'lights', label: 'Lights', good: ['lights', true], items: [['lt_front', 'Headlights/Turn Signals/High Beams/Fog Lights'], ['lt_rear', 'Tail Lights/Turn Signals/Brake Lights/Reverse Lights'], ['lt_lamps', 'Exterior Lamps/Hazard Lights']] },
-  { id: 'wipers', label: 'Wipers', good: ['wiper blades', true], items: [['wipers', 'Wiper Blades']] }
+  { id: 'wipers', label: 'Wipers', good: ['wipers', true], items: [['wipers_f', 'Front Wipers'], ['wipers_r', 'Rear Wipers', { opt: true }]] }
  ] },
  { id: 'hood', label: 'Under Hood', lead: 'Under the hood, ', groups: [
-  { id: 'fluids', label: 'Fluid Levels', good: ['fluid levels', true], items: [['oil', 'Engine Oil Level', { noBev: true }], ['coolant', 'Engine Cooling System'], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
+  { id: 'fluids', label: 'Fluid Levels', good: ['fluid levels', true], items: [['oil', 'Engine Oil Level'], ['coolant', 'Engine Cooling System', { noBev: true }], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
   { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', { history: true }], ['airfilter', 'Engine Air Filter', { history: true, noBev: true }]] },
-  { id: 'belts', label: 'Belts/Hoses/Spark Plugs', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses']] },
-  { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { redGreen: true }]] }
+  { id: 'belts', label: 'Belts/Hoses/Spark Plugs', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
+  { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { redGreen: true, noBev: true }]] }
  ] },
- { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', groups: [
-  { id: 'steer', label: 'Steering/Suspension', good: ['steering and suspension', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components']] },
-  { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks'], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true }]] }
+ { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, groups: [
+  { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses', { extra: true }]] },
+  { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { extra: true, bevOnly: true }]] },
+  { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks', { noBev: true }], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true, noBev: true }]] }
  ] }
 ];
 
 // Spoken names: [name, plural]
 const SPOKEN = {
- lt_front: ['front lights', true], lt_rear: ['rear lights', true], lt_lamps: ['exterior and hazard lamps', true], wipers: ['wiper blades', true],
+ lt_front: ['front lights', true], lt_rear: ['rear lights', true], lt_lamps: ['exterior and hazard lamps', true], wipers_f: ['front wipers', true], wipers_r: ['rear wiper', false], lines: ['brake lines and hoses', true], enclosure: ['high-voltage battery enclosure', false],
  oil: ['engine oil level', false], coolant: ['coolant level', false], brakefluid: ['brake fluid', false], washer: ['washer fluid', false], def: ['diesel exhaust fluid', false],
  cabin: ['cabin air filter', false], airfilter: ['engine air filter', false], belts: ['belts', true], hoses: ['cooling system hoses', true], battery: ['battery', false],
  steering: ['steering components', true], fsusp: ['front suspension', false], rsusp: ['rear suspension', false],
@@ -46,6 +48,7 @@ export function visible(insp, it) {
  const o = it[2] || {};
  if (o.opt === 'dual' && !insp.dual) return false;
  if (o.noBev && insp.mode === 'bev') return false;
+ if (o.bevOnly && insp.mode !== 'bev') return false;
  return true;
 }
 export const isOptional = it => (it[2] || {}).opt === true;
@@ -65,12 +68,25 @@ export function defaultText(id, r, history) {
   if (id === 'airfilter') return now ? 'You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.' : 'Your engine air filter is getting dirty and will need to be replaced soon.';
   return now ? 'Your cabin air filter is dirty, and we recommend replacing it.' : 'Your cabin air filter is getting dirty and will need to be replaced soon.';
  }
- if (id === 'wipers') return now ? 'Your wiper blades are worn, and we recommend replacing them.' : 'Your wiper blades are starting to wear and will need to be replaced soon.';
+ if (id === 'wipers_f' || id === 'wipers_r') { const n = id === 'wipers_f' ? 'front wiper blades are' : 'rear wiper blade is'; return now ? `Your ${n} worn, and we recommend replacing ${id === 'wipers_f' ? 'them' : 'it'}.` : `Your ${n} starting to wear and will need to be replaced soon.`; }
+ if (id === 'enclosure') return now ? 'We found damage to the high-voltage battery enclosure that needs attention now.' : 'We found damage to the high-voltage battery enclosure that should be looked at soon.';
  if (id === 'battery') return 'Your battery did not pass its test, and we recommend replacing it.';
  if (id.startsWith('leak_')) return now ? `We found ${SPOKEN[id][0]} that needs attention now.` : `We found ${SPOKEN[id][0]} that will need attention soon.`;
  const [n, pl] = SPOKEN[id] || [id, false];
  return now ? `Your ${n} ${pl ? 'need' : 'needs'} attention now.` : `Your ${n} will need attention soon.`;
 }
+
+// Tire recommendation (spoken). [value, label, sentence, sheet rows it needs as Soon or Now]
+export const TIRE_RECS = [
+ ['', 'No recommendation', '', []],
+ ['rotate-next', 'Rotate at next service', 'We recommend rotating your tires at your next service.', ['rotate']],
+ ['rotate', 'Rotate tires', 'Our recommendation is to rotate your tires.', ['rotate']],
+ ['align', 'Check alignment', 'Our recommendation is to check the alignment.', ['align']],
+ ['rotate-align', 'Rotate and check alignment', 'Our recommendation is to rotate your tires and check the alignment.', ['rotate', 'align']],
+ ['replace-front', 'Replace front tires', 'Our recommendation is to replace the front tires.', ['tread_lf', 'tread_rf']],
+ ['replace-rear', 'Replace rear tires', 'Our recommendation is to replace the rear tires.', ['tread_lr', 'tread_rr']],
+ ['replace-all', 'Replace all four tires', 'Our recommendation is to replace all four tires.', ['tread_lf', 'tread_rf', 'tread_lr', 'tread_rr']]
+];
 
 // ---------- Text helpers ----------
 // Split into sentences, but not after a courtesy title (Mr. Smith).
@@ -156,16 +172,15 @@ export function buildScript(insp, dealer, closingLine) {
    if (vals.some(v => v === null) || (insp.dual && dv.some(v => v === null))) { issues.push('Tires: enter every tread depth.'); continue; }
    sent.push('Let’s start with your tires.', 'We measured the tread depth in thirty-seconds of an inch.', ...sentencesOf(grouped(vals, 'tires')));
    if (insp.dual) sent.push(dv[0] === dv[1] ? `Both dual rear tires are at ${dv[0]}.` : `The right dual tire is at ${dv[0]}, and the left dual tire is at ${dv[1]}.`);
-   if (!missing.some(it => it[0].startsWith('tread'))) {
-    const pairs = [[['left front', R.tread_lf], ['right front', R.tread_rf], 'front'], [['left rear', R.tread_lr], ['right rear', R.tread_rr], 'rear']];
-    if (insp.dual) pairs.push([['right dual', R.tread_dr], ['left dual', R.tread_dl], 'dual rear']);
-    sent.push(...conditionSentences(pairs, 'tire', 'tires', insp.dual ? 'All of your tires' : 'All four tires'));
-   }
-   const svc = r => ['rotate', 'balance', 'align'].filter(id => R[id] === r).map(id => SERVICE[id]);
-   const sNow = svc('now'), sSoon = svc('soon');
-   if (sNow.length && sSoon.length) sent.push(`We recommend ${list(sNow)} at this visit, and ${list(sSoon)} soon.`);
-   else if (sNow.length) sent.push(`We recommend ${list(sNow)} at this visit.`);
-   else if (sSoon.length) sent.push(`We recommend ${list(sSoon)} soon.`);
+   const treads = ['tread_lf', 'tread_rf', 'tread_lr', 'tread_rr'].concat(insp.dual ? ['tread_dr', 'tread_dl'] : []);
+   if (treads.every(id => R[id] === 'good')) sent.push(insp.dual ? 'All of your tires are in good condition.' : 'All four tires are in good condition.');
+   const rec = TIRE_RECS.find(x => x[0] === (t.rec || '')) || TIRE_RECS[0];
+   if (rec[2]) sent.push(rec[2]);
+   // The spoken recommendation must agree with the Tekion sheet.
+   const off = rec[3].filter(id => R[id] && R[id] !== 'soon' && R[id] !== 'now');
+   if (off.length) issues.push('Tires: "' + rec[1] + '" does not match the sheet. Mark ' + off.map(id => SECTIONS[0].groups.flatMap(g => g.items).find(it => it[0] === id)[1]).join(', ') + ' as Soon or Now, or change the recommendation.');
+   const flagged = ['align', 'balance', 'rotate', ...treads].filter(id => R[id] === 'soon' || R[id] === 'now');
+   if (flagged.length && !rec[0]) issues.push('Tires: something is marked Soon or Now. Choose the recommendation the guest should hear.');
    photos = (t.photos || []).filter(Boolean).concat(insp.dual ? (t.dualPhotos || []).filter(Boolean) : []);
    if ((t.photos || []).filter(Boolean).length < 4) issues.push('Tires: add all four tire photos.');
   } else if (sec.id === 'brakes') {
@@ -182,11 +197,12 @@ export function buildScript(insp, dealer, closingLine) {
   } else {
    // Things in good condition, said in one sentence
    const phrases = [];
-   let leaksGood = false;
+   let leaksGood = false, encGood = false;
    for (const g of sec.groups) {
     const items = g.items.filter(it => visible(insp, it) && R[it[0]] && R[it[0]] !== 'na');
     if (!items.length) continue;
     if (g.kind === 'leaks') { leaksGood = items.every(it => R[it[0]] === 'good'); continue; }
+    if (g.kind === 'enclosure') { if (R.enclosure === 'good') encGood = true; continue; }
     if (items.every(it => R[it[0]] === 'good')) {
      phrases.push(items.length === 1 && g.items.length > 1 ? SPOKEN[items[0][0]] : g.good);
     } else items.filter(it => R[it[0]] === 'good').forEach(it => phrases.push(SPOKEN[it[0]]));
@@ -197,6 +213,7 @@ export function buildScript(insp, dealer, closingLine) {
     s += leaksGood ? ', and we found no fluid leaks.' : '.';
     sent.push(cap(s));
    } else if (leaksGood) sent.push(cap(sec.lead + 'we found no fluid leaks.'));
+   if (encGood) sent.push('The high-voltage battery enclosure has no visible dents or damage.');
   }
   const textSents = sent.map(text => ({ text }));
   // Soon and Now items: the technician's words (or the standard wording) with their photo

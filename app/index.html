@@ -179,11 +179,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=3';
-import { SECTIONS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=7';
+import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=8';
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=2';
 
 const el = id => document.getElementById(id);
-const VERSION = '3.0 beta 2 (2026-12-11)';
+const VERSION = '3.0 beta 3 (2026-12-11)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -201,7 +201,7 @@ let insp;
 function blank(mode = 'conv') {
  let tech = ''; try { tech = localStorage.getItem('mpi-tech') || ''; } catch {}
  const b = { v: 4, mode, tech, vehicle: '', miles: '', dual: false,
-  tires: { vals: ['', '', '', ''], dualVals: ['', ''], photos: [null, null, null, null], dualPhotos: [null, null] },
+  tires: { vals: ['', '', '', ''], dualVals: ['', ''], photos: [null, null, null, null], dualPhotos: [null, null], rec: '' },
   brakes: { vals: ['', '', '', ''], photos: [null, null, null, null] },
   r: {}, notes: {}, concerns: {}, secPhotos: {}, custom: [], additional: { text: '', photos: [] } };
  // Optional items (like Tekion's O items) start as N/A.
@@ -320,7 +320,7 @@ function render() {
    for (const it of items) {
     const o = it[2] || {}, id = it[0], r = insp.r[id];
     const values = o.redGreen ? ['good', 'now', 'na'] : ['good', 'soon', 'now', 'na'];
-    h += '<div class="it"><span>' + esc(it[1]) + (o.opt ? ' <i>optional</i>' : '') + '</span>' + rateHtml(id, values, false);
+    h += '<div class="it"><span>' + esc(it[1]) + (o.opt ? ' <i>optional</i>' : '') + (o.extra ? ' <i>app only, not on Tekion</i>' : '') + '</span>' + rateHtml(id, values, false);
     if ((r === 'soon' || r === 'now') && g.kind !== 'service') {
      const n = insp.notes[id] ||= { text: '', photos: [], history: false };
      h += '<div class="note">';
@@ -331,10 +331,11 @@ function render() {
     }
     h += '</div>';
    }
+   if (g.id === 'tirecare') h += '<label class="f" for="trec">Recommendation the guest hears</label><select id="trec">' + TIRE_RECS.map(r => '<option value="' + r[0] + '"' + ((t.rec || '') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>';
   }
   if (sec.id !== 'tires' && sec.id !== 'brakes') {
    const sp = insp.secPhotos[sec.id] ||= [];
-   h += '<small style="display:block;margin-top:10px">Section photo (optional; without one the video shows the Sewell card)</small><div class="photos">' + listPhotos('sp_' + sec.id + '_', sec.label, sp, 2) + '</div>';
+   h += '<small style="display:block;margin-top:10px">' + (sec.photos ? 'General photos, up to ' + sec.photos + ' (front and rear suspension, lines and hoses)' : 'Section photo (optional; without one the video shows the Sewell card)') + '</small><div class="photos">' + listPhotos('sp_' + sec.id + '_', sec.label, sp, sec.photos || 2) + '</div>';
   }
   const cl = insp.concerns[sec.id] ||= [];
   h += concernHtml('c_' + sec.id + '_', sec.label, cl);
@@ -405,6 +406,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
  const d = e.target.dataset;
  if (e.target.id === 'guestTitle') insp.guestTitle = e.target.value;
+ else if (e.target.id === 'trec') insp.tires.rec = e.target.value;
  else if (e.target.id === 'dual') insp.dual = e.target.checked;
  else if (d.hist) insp.notes[d.hist].history = e.target.checked;
  else return;
@@ -610,8 +612,8 @@ async function fromV2(html) {
  const conc = (id, text) => { if (text) (out.concerns[id] ||= []).push({ text, photos: [] }); };
  conc('tires', f.tnote); conc('brakes', f.bnote);
  const map = mode === 'bev'
-  ? { front: ['under', ['fsusp', 'steering']], rear: ['under', ['rsusp']], leaks: ['under', []], pack: ['under', []], cool: ['hood', []], fw: ['ie', ['wipers']], rw: ['ie', []] }
-  : { s: ['under', ['fsusp']], r: ['under', ['rsusp']], e: ['under', []], f: ['hood', ['oil', 'coolant', 'brakefluid', 'washer']], a: ['hood', ['airfilter']], w: ['ie', ['wipers']] };
+  ? { front: ['under', ['fsusp', 'steering']], rear: ['under', ['rsusp']], leaks: ['under', []], pack: ['under', []], cool: ['hood', []], fw: ['ie', ['wipers_f']], rw: ['ie', ['wipers_r']] }
+  : { s: ['under', ['fsusp']], r: ['under', ['rsusp']], e: ['under', []], f: ['hood', ['oil', 'coolant', 'brakefluid', 'washer']], a: ['hood', ['airfilter']], w: ['ie', ['wipers_f']] };
  for (const [old, [sec, items]] of Object.entries(map)) {
   (out.secPhotos[sec] ||= []).push(...(pics[old] || []).filter(Boolean));
   if (st[old] === 0) items.forEach(i => out.r[i] = 'good');
