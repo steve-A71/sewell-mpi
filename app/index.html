@@ -133,7 +133,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  <div class="head"><h2>Script</h2></div>
  <div id="issues"></div>
  <div class="script" id="script"></div>
- <label class="toggle" style="margin-top:6px"><input type="checkbox" id="reviewed"> I reviewed the script</label>
+ <label class="toggle" style="margin-top:6px;white-space:normal"><input type="checkbox" id="reviewed"> I reviewed the script, and everything it calls good was checked</label>
 </section>
 
 <section class="card">
@@ -179,11 +179,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=4';
-import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=10';
+import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=11';
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=2';
 
 const el = id => document.getElementById(id);
-const VERSION = 'Beta 6.0 (2026-12-11)';
+const VERSION = 'Beta 6.1 (2026-12-11)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -299,17 +299,17 @@ function render() {
  insp.concerns ||= {}; insp.secPhotos ||= {}; insp.notes ||= {}; insp.r ||= {};
  let h = '';
  for (const sec of SECTIONS) {
-  h += '<section class="card"><div class="head"><h2>' + esc(sec.label) + '</h2><button class="mini" data-allsec="' + sec.id + '">All good</button></div>';
-  if (sec.id === 'tires') h += '<label class="toggle" style="margin-bottom:6px"><input type="checkbox" id="dual"' + (insp.dual ? ' checked' : '') + '> Dual rear wheels</label>';
+  h += '<section class="card"><div class="head"><h2>' + esc(sec.label) + '</h2></div>';
+  if (sec.id === 'tires') h += '<label class="toggle" style="margin-bottom:6px"><input type="checkbox" id="dual"' + (insp.dual ? ' checked' : '') + '> Dual rear wheels</label><label class="toggle" style="margin-bottom:6px"><input type="checkbox" id="pressure"' + (t.pressure !== false ? ' checked' : '') + '> Tire pressures set to spec</label>';
   for (const g of sec.groups) {
    const items = g.items.filter(it => visible(insp, it));
    if (!items.length) continue;
-   h += '<div class="grp"><b>' + esc(g.label) + '</b><button class="mini" data-allgrp="' + sec.id + ':' + g.id + '">All good</button></div>';
+   h += '<div class="grp"><b>' + esc(g.label) + '</b></div>';
    if (g.kind === 'tread' || g.kind === 'pad') {
     h += '<small>' + (g.kind === 'tread' ? 'Tread depth in 32nds of an inch' : 'Lining thickness in millimeters') + '</small>';
     items.forEach((it, i) => {
      const idx = g.items.indexOf(it);
-     h += '<div class="rd"><span>' + SHORT[it[0]] + '</span><input data-rv="' + g.kind + ':' + idx + '" inputmode="decimal" value="' + esc(readingVal(g.kind, idx)) + '" aria-label="' + esc(it[1]) + '">' + rateHtml(it[0], ['good', 'soon', 'now'], true) + '</div>';
+     h += '<div class="rd"><span>' + SHORT[it[0]] + '</span><input data-rv="' + g.kind + ':' + idx + '" inputmode="decimal" value="' + esc(readingVal(g.kind, idx)) + '" aria-label="' + esc(it[1]) + '">' + rateHtml(it[0], ['soon', 'now'], true) + '</div>';
     });
     if (g.kind === 'tread') {
      h += '<div class="photos">' + POS.map((p, i) => { slotFor('t' + i, 'Tire ' + p, t.photos, i, POS.map((_, j) => 't' + j)); return slotHtml('t' + i, 'Tire ' + p, t.photos[i]); }).join('') + '</div>';
@@ -319,14 +319,13 @@ function render() {
    }
    for (const it of items) {
     const o = it[2] || {}, id = it[0], r = insp.r[id];
-    const values = o.redGreen ? ['good', 'now', 'na'] : ['good', 'soon', 'now', 'na'];
+    const values = g.kind === 'service' ? ['soon', 'now'] : o.passFail ? ['now', 'na'] : ['soon', 'now', 'na'];
     h += '<div class="it"><span>' + esc(it[1]) + (o.opt ? ' <i>optional</i>' : '') + '</span>' + rateHtml(id, values, false);
     if ((r === 'soon' || r === 'now') && g.kind !== 'service') {
      const n = insp.notes[id] ||= { text: '', photos: [], history: false };
      h += '<div class="note">';
-     if (o.history) h += '<label class="toggle" style="white-space:normal"><input type="checkbox" data-hist="' + id + '"' + (n.history ? ' checked' : '') + '> Recommended from service history (filter not taken out, no photo)</label>';
-     h += '<textarea data-note="' + id + '" placeholder="' + esc(defaultText(id, r, n.history)) + '">' + esc(n.text) + '</textarea><small>Leave blank to use the wording shown, or write your own.</small>';
-     if (needsPhoto(g, it, n)) h += '<div class="photos">' + listPhotos('n_' + id + '_', it[1], n.photos, 2) + '</div>';
+     h += '<textarea data-note="' + id + '" placeholder="' + esc(defaultText(id, r)) + '">' + esc(n.text) + '</textarea><small>Leave blank to use the wording shown, or write your own.</small>';
+     if (needsPhoto(g, it)) h += '<div class="photos">' + listPhotos('n_' + id + '_', it[1], n.photos, 2) + '</div>';
      h += '</div>';
     }
     h += '</div>';
@@ -342,7 +341,7 @@ function render() {
   concernLists['c_' + sec.id + '_'] = cl;
   h += '</section>';
  }
- el('checks').innerHTML = h;
+ el('checks').innerHTML = '<p class="warn" style="margin:0 0 12px">Everything counts as good. Tap ⚠ Soon (next service interval) or ✕ Now only for what is not, or N/A for what this vehicle does not have.</p>' + h;
  // Custom points
  el('custom').innerHTML = insp.custom.map((c, i) => '<div class="concern" style="background:#f4f8fc;border-color:#d4e2ef"><button class="x" data-delcustom="' + i + '">Remove</button>'
   + '<input data-ctitle="' + i + '" placeholder="Name, e.g. Rear differential service" value="' + esc(c.title) + '">'
@@ -357,12 +356,6 @@ function render() {
 }
 
 // ================= Events =================
-function allGood(sec, groupId) {
- for (const g of sec.groups) {
-  if (groupId && g.id !== groupId) continue;
-  for (const it of g.items) if (visible(insp, it) && !insp.r[it[0]]) insp.r[it[0]] = 'good';
- }
-}
 document.addEventListener('click', e => {
  const s = e.target.closest('[data-slot]');
  if (s) { const t = slots[s.dataset.slot]; if (t) openPhotoMenu(t); return; }
@@ -373,10 +366,6 @@ document.addEventListener('click', e => {
   if (insp.r[id] === undefined) delete insp.r[id];
   changed(true); return;
  }
- const as = e.target.closest('[data-allsec]');
- if (as) { allGood(SECTIONS.find(x => x.id === as.dataset.allsec)); changed(true); return; }
- const ag = e.target.closest('[data-allgrp]');
- if (ag) { const [sid, gid] = ag.dataset.allgrp.split(':'); allGood(SECTIONS.find(x => x.id === sid), gid); changed(true); return; }
  const addc = e.target.closest('[data-addc]');
  if (addc) { concernLists[addc.dataset.addc].push({ text: '', photos: [] }); changed(true); return; }
  const del = e.target.closest('[data-del]');
@@ -408,7 +397,7 @@ document.addEventListener('change', e => {
  if (e.target.id === 'guestTitle') insp.guestTitle = e.target.value;
  else if (e.target.id === 'trec') insp.tires.rec = e.target.value;
  else if (e.target.id === 'dual') insp.dual = e.target.checked;
- else if (d.hist) insp.notes[d.hist].history = e.target.checked;
+ else if (e.target.id === 'pressure') insp.tires.pressure = e.target.checked;
  else return;
  changed(true);
 });

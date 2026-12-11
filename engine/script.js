@@ -1,13 +1,11 @@
 // Inspection layout and the guest script, following NARRATION-STANDARD.md.
-// The layout follows the Tekion MPI sheet: same sections, groups, item names and order,
-// rated the same way (Good = green, Soon = yellow, Now = red, N/A).
+// Sections follow the Tekion MPI order, but the app is a short visual for the guest, not a copy of Tekion.
+// Everything starts as good. The technician only taps Soon (next service interval), Now, or N/A.
 
-// Item: [id, Tekion name, options]
-//  opt: 'dual' shows only with dual rear wheels; true = optional item (starts N/A, like Tekion's O items)
-//  noBev: not shown on battery electric vehicles
-//  redGreen: Good or Now only (Tekion battery)
-//  history: can be recommended from service history without a photo (filters)
-//  extra: kept in the app but not on the Tekion sheet; bevOnly: battery electric vehicles only
+// Item: [id, name on the tech's screen, options]
+//  opt: 'dual' shows only with dual rear wheels; true = optional item (starts N/A)
+//  noBev: not shown on battery electric vehicles; bevOnly: battery electric vehicles only
+//  passFail: Good or Now only (no Soon)
 export const SECTIONS = [
  { id: 'tires', label: 'Tires', groups: [
   { id: 'tread', label: 'Tread Depth', kind: 'tread', items: [['tread_lf', 'Left Front'], ['tread_rf', 'Right Front'], ['tread_lr', 'Left Rear'], ['tread_rr', 'Right Rear'], ['tread_dr', 'Dual Wheel (Right Side)', { opt: 'dual' }], ['tread_dl', 'Dual Wheel (Left Side)', { opt: 'dual' }]] },
@@ -17,18 +15,18 @@ export const SECTIONS = [
   { id: 'pads', label: 'Brake Pads', kind: 'pad', items: [['pad_lf', 'Left front'], ['pad_rf', 'Right front'], ['pad_lr', 'Left rear'], ['pad_rr', 'Right rear']] }
  ] },
  { id: 'ie', label: 'Interior & Exterior', lead: '', groups: [
-  { id: 'lights', label: 'Lights', good: ['lights', true], items: [['lt_front', 'Headlights/Turn Signals/High Beams/Fog Lights'], ['lt_rear', 'Tail Lights/Turn Signals/Brake Lights/Reverse Lights'], ['lt_lamps', 'Exterior Lamps/Hazard Lights']] },
+  { id: 'lights', label: 'Lights', good: ['lights', true], items: [['lt_front', 'Headlights/Turn Signals/High Beams/Fog Lights', { passFail: true }], ['lt_rear', 'Tail Lights/Turn Signals/Brake Lights/Reverse Lights', { passFail: true }], ['lt_lamps', 'Exterior Lamps/Hazard Lights', { passFail: true }]] },
   { id: 'wipers', label: 'Wipers', good: ['wipers', true], items: [['wipers_f', 'Front Wipers'], ['wipers_r', 'Rear Wipers', { opt: true }]] }
  ] },
  { id: 'hood', label: 'Under Hood', lead: 'Under the hood, ', groups: [
   { id: 'fluids', label: 'Fluid Levels', goodSentence: 'We topped off any fluids that needed it, and all levels are now within range.', items: [['oil', 'Engine Oil Level', { noBev: true }], ['coolant', 'Coolant Level'], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
-  { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', { history: true }], ['airfilter', 'Engine Air Filter', { history: true, noBev: true }]] },
+  { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', {}], ['airfilter', 'Engine Air Filter', { noBev: true }]] },
   { id: 'belts', label: 'Belts and Hoses', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
-  { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { redGreen: true, noBev: true }]] }
+  { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { passFail: true, noBev: true }]] }
  ] },
  { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, groups: [
-  { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses', { extra: true }]] },
-  { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { extra: true, bevOnly: true }]] },
+  { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses']] },
+  { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { bevOnly: true }]] },
   { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks'], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true }]] }
  ] }
 ];
@@ -39,7 +37,7 @@ const SPOKEN = {
  oil: ['engine oil level', false], coolant: ['coolant level', false], brakefluid: ['brake fluid', false], washer: ['washer fluid', false], def: ['diesel exhaust fluid', false],
  cabin: ['cabin air filter', false], airfilter: ['engine air filter', false], belts: ['belts', true], hoses: ['cooling system hoses', true], battery: ['battery', false],
  steering: ['steering components', true], fsusp: ['front suspension', false], rsusp: ['rear suspension', false],
- leak_oil: ['an engine oil leak'], leak_cool: ['a coolant leak'], leak_trans: ['a transmission fluid leak'], leak_diff: ['a differential fluid leak']
+ leak_oil: ['engine oil leak'], leak_cool: ['coolant leak'], leak_trans: ['transmission fluid leak'], leak_diff: ['differential fluid leak']
 };
 const SERVICE = { align: 'an alignment', balance: 'a wheel balance', rotate: 'a tire rotation' };
 
@@ -53,27 +51,33 @@ export function visible(insp, it) {
 }
 export const isOptional = it => (it[2] || {}).opt === true;
 // Soon or Now on these needs a photo of what was found (tires and brakes already have theirs).
-export function needsPhoto(group, it, note) {
- if (group.kind === 'tread' || group.kind === 'pad' || group.kind === 'service') return false;
- if ((it[2] || {}).history && note && note.history) return false;
- return true;
+export function needsPhoto(group, it) {
+ return !(group.kind === 'tread' || group.kind === 'pad' || group.kind === 'service');
 }
+// The rating, where nothing tapped means good.
+export const ratingOf = (insp, id) => (insp.r || {})[id] || 'good';
 
 // What the guest hears for a Soon or Now item, unless the technician wrote their own.
-export function defaultText(id, r, history) {
+// Soon = next service interval.
+const NEXT = 'at your next service interval';
+const article = n => /^[aeiou]/i.test(n) ? 'an' : 'a';
+export function defaultText(id, r) {
  const now = r === 'now';
- if (id === 'cabin' || id === 'airfilter') {
-  const n = SPOKEN[id][0];
-  if (history) return now ? `Based on your vehicle’s service history, your ${n} is due for replacement.` : `Based on your vehicle’s service history, your ${n} will be due for replacement soon.`;
-  if (id === 'airfilter') return now ? 'You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.' : 'Your engine air filter is getting dirty and will need to be replaced soon.';
-  return now ? 'Your cabin air filter is dirty, and we recommend replacing it.' : 'Your cabin air filter is getting dirty and will need to be replaced soon.';
- }
- if (id === 'wipers_f' || id === 'wipers_r') { const n = id === 'wipers_f' ? 'front wiper blades are' : 'rear wiper blade is'; return now ? `Your ${n} worn, and we recommend replacing ${id === 'wipers_f' ? 'them' : 'it'}.` : `Your ${n} starting to wear and will need to be replaced soon.`; }
- if (id === 'enclosure') return now ? 'We found damage to the high-voltage battery enclosure that needs attention now.' : 'We found damage to the high-voltage battery enclosure that should be looked at soon.';
- if (id === 'battery') return 'Your battery did not pass its test, and we recommend replacing it.';
- if (id.startsWith('leak_')) return now ? `We found ${SPOKEN[id][0]} that needs attention now.` : `We found ${SPOKEN[id][0]} that will need attention soon.`;
  const [n, pl] = SPOKEN[id] || [id, false];
- return now ? `Your ${n} ${pl ? 'need' : 'needs'} attention now.` : `Your ${n} will need attention soon.`;
+ const it = pl ? 'them' : 'it', are = pl ? 'are' : 'is';
+ if (id === 'airfilter') return now ? 'You can see the dirt in the pleats of your engine air filter. We recommend replacing it to help keep dust out of the engine.' : `Your engine air filter is getting dirty. We recommend replacing it ${NEXT}.`;
+ if (id === 'cabin') return now ? 'You can see the dirt in the pleats of your cabin air filter. We recommend replacing it to help keep the air inside your vehicle clean.' : `Your cabin air filter is getting dirty. We recommend replacing it ${NEXT}.`;
+ if (id === 'wipers_f') return now ? 'Your front wiper blades are worn, and we recommend replacing them.' : `Your front wiper blades are starting to wear. We recommend replacing them ${NEXT}.`;
+ if (id === 'wipers_r') return now ? 'Your rear wiper blade is worn, and we recommend replacing it.' : `Your rear wiper blade is starting to wear. We recommend replacing it ${NEXT}.`;
+ if (id === 'belts' || id === 'hoses') return now ? `Your ${n} ${are} worn, and we recommend replacing ${it}.` : `Your ${n} ${are} starting to show wear. We recommend replacing ${it} ${NEXT}.`;
+ if (id === 'battery') return 'Your battery did not pass its test, and we recommend replacing it.';
+ if (id === 'lt_front') return 'One of your front lights is out and needs to be replaced.';
+ if (id === 'lt_rear') return 'One of your rear lights is out and needs to be replaced.';
+ if (id === 'lt_lamps') return 'One of your exterior lamps is out and needs to be replaced.';
+ if (id.startsWith('leak_')) return now ? `We found ${article(n)} ${n}. We recommend having it repaired to avoid additional component damage.` : `We found a minor ${n}. We recommend having it repaired ${NEXT} to avoid additional component damage.`;
+ if (id === 'enclosure') return now ? 'We found damage to the high-voltage battery enclosure that needs attention now.' : `We found damage to the high-voltage battery enclosure. We recommend having it checked ${NEXT}.`;
+ // fluids, steering, suspension, brake lines
+ return now ? `Your ${n} ${pl ? 'need' : 'needs'} attention now.` : `We recommend having your ${n} checked ${NEXT}.`;
 }
 
 // Tire recommendation (spoken). [value, label, sentence, sheet rows it needs as Soon or Now]
@@ -111,24 +115,22 @@ export function grouped([lf, rf, lr, rr], noun) {
  if (lf === rf && lr === rr) return `${front}, and ${rear}.`;
  return `${front}. ${rear[0].toUpperCase() + rear.slice(1)}.`;
 }
-// Condition of each tire or lining, grouped by axle.
-// pos: [[label, rating]...] in pairs (front, rear, dual); one: 'tire'; many: 'tires'
-function conditionSentences(pairs, one, many, allLabel) {
- const rated = pairs.flatMap(p => [p[0], p[1]]).filter(([, r]) => r && r !== 'na');
- if (rated.length && rated.every(([, r]) => r === 'good')) return [`${allLabel} are in good condition.`];
- const out = [], goodAxles = [], goodSingles = [];
- const verb = (r, plural) => r === 'now' ? (plural ? 'need' : 'needs') + ' to be replaced now' : 'will need to be replaced soon';
- for (const [[lName, l], [rName, r], axle] of pairs.map(p => [p[0], p[1], p[2]])) {
-  if (l === r && l !== 'good' && l !== 'na' && l) out.push(`Both ${axle} ${many} ${verb(l, true)}.`);
+// Brake linings flagged Soon or Now, grouped by axle.
+function brakeSentences(pairs) {
+ const flagged = pairs.flatMap(p => [p[0], p[1]]).some(([, r]) => r === 'soon' || r === 'now');
+ if (!flagged) return ['Your brake linings are in good condition.'];
+ const out = [];
+ for (const [[lName, l], [rName, r], axle] of pairs) {
+  const say = (who, rating, both) => rating === 'now'
+   ? `${who} ${both ? 'need' : 'needs'} to be replaced now.`
+   : `${who} ${both ? 'are' : 'is'} getting thin. We recommend replacing ${both ? 'them' : 'it'} ${NEXT}.`;
+  if (l === r && (l === 'soon' || l === 'now')) out.push(say(`Both ${axle} brake linings`, l, true));
   else {
-   if (l && l !== 'good' && l !== 'na') out.push(`The ${lName} ${one} ${verb(l, false)}.`);
-   if (r && r !== 'good' && r !== 'na') out.push(`The ${rName} ${one} ${verb(r, false)}.`);
+   if (l === 'soon' || l === 'now') out.push(say(`The ${lName} brake lining`, l, false));
+   if (r === 'soon' || r === 'now') out.push(say(`The ${rName} brake lining`, r, false));
   }
-  if (l === 'good' && r === 'good') goodAxles.push(axle);
-  else { if (l === 'good') goodSingles.push(lName); if (r === 'good') goodSingles.push(rName); }
  }
- if (goodAxles.length && !goodSingles.length) out.push(`${goodAxles.length > 1 ? 'The ' + list(goodAxles) : 'Both ' + goodAxles[0]} ${many} are in good condition.`);
- else if (goodAxles.length || goodSingles.length) out.push(`The other ${goodAxles.length * 2 + goodSingles.length > 1 ? many + ' are' : one + ' is'} in good condition.`);
+ out.push('The other brake linings are in good condition.');
  return out;
 }
 const clean = v => String(v ?? '').trim();
@@ -139,7 +141,8 @@ const num = v => { const s = clean(v); return /^\d+(\.\d+)?$/.test(s) ? String(N
 // Photos are left as the app's own photo objects; the renderer turns them into pictures.
 export function buildScript(insp, dealer, closingLine) {
  const issues = [], out = [];
- const R = insp.r || {}, N = insp.notes || {};
+ const R0 = insp.r || {}, N = insp.notes || {};
+ const R = new Proxy(R0, { get: (o, k) => o[k] || 'good' });
  const tech = clean(insp.tech), vehicle = clean(insp.vehicle), miles = clean(insp.miles).replace(/[,\s]/g, '');
  if (miles && !/^\d+$/.test(miles)) issues.push('Mileage: use digits only.');
  // Guest: courtesy title and last name only (house rule: no other customer details).
@@ -157,27 +160,25 @@ export function buildScript(insp, dealer, closingLine) {
   });
   return s;
  };
- const unrated = (sec, g) => g.items.filter(it => visible(insp, it) && !R[it[0]]);
  const C = insp.concerns || {};
 
  for (const sec of SECTIONS) {
   const sent = [];
   let photos = [];
-  const missing = sec.groups.flatMap(g => unrated(sec, g));
-  if (missing.length) issues.push(sec.label + ': rate ' + (missing.length === 1 ? missing[0][1] : missing.length + ' items') + ' (Good, Soon, Now or N/A).');
-
   if (sec.id === 'tires') {
    const t = insp.tires || {};
    const vals = (t.vals || []).map(num), dv = (t.dualVals || []).map(num);
    if (vals.some(v => v === null) || (insp.dual && dv.some(v => v === null))) { issues.push('Tires: enter every tread depth.'); continue; }
    sent.push('Let’s start with your tires.', 'We measured the tread depth in thirty-seconds of an inch.', ...sentencesOf(grouped(vals, 'tires')));
    if (insp.dual) sent.push(dv[0] === dv[1] ? `Both dual rear tires are at ${dv[0]}.` : `The right dual tire is at ${dv[0]}, and the left dual tire is at ${dv[1]}.`);
+   const pressure = t.pressure !== false;
    const treads = ['tread_lf', 'tread_rf', 'tread_lr', 'tread_rr'].concat(insp.dual ? ['tread_dr', 'tread_dl'] : []);
    if (treads.every(id => R[id] === 'good')) sent.push(insp.dual ? 'All of your tires are in good condition.' : 'All four tires are in good condition.');
+   if (pressure) sent.push('We also set your tire pressures to the manufacturer’s specification.');
    const rec = TIRE_RECS.find(x => x[0] === (t.rec || '')) || TIRE_RECS[0];
    if (rec[2]) sent.push(rec[2]);
    // The spoken recommendation must agree with the Tekion sheet.
-   const off = rec[3].filter(id => R[id] && R[id] !== 'soon' && R[id] !== 'now');
+   const off = rec[3].filter(id => R[id] !== 'soon' && R[id] !== 'now');
    if (off.length) issues.push('Tires: "' + rec[1] + '" does not match the sheet. Mark ' + off.map(id => SECTIONS[0].groups.flatMap(g => g.items).find(it => it[0] === id)[1]).join(', ') + ' as Soon or Now, or change the recommendation.');
    const flagged = ['align', 'balance', 'rotate', ...treads].filter(id => R[id] === 'soon' || R[id] === 'now');
    if (flagged.length && !rec[0]) issues.push('Tires: something is marked Soon or Now. Choose the recommendation the guest should hear.');
@@ -188,10 +189,7 @@ export function buildScript(insp, dealer, closingLine) {
    const vals = (b.vals || []).map(num);
    if (vals.some(v => v === null)) { issues.push('Brakes: enter all four lining measurements.'); continue; }
    sent.push('Next, we measured your brake linings in millimeters.', ...sentencesOf(grouped(vals, 'linings')));
-   if (!missing.length) {
-    const pairs = [[['left front', R.pad_lf], ['right front', R.pad_rf], 'front'], [['left rear', R.pad_lr], ['right rear', R.pad_rr], 'rear']];
-    sent.push(...conditionSentences(pairs, 'brake lining', 'brake linings', 'Your brake linings'));
-   }
+   sent.push(...brakeSentences([[['left front', R.pad_lf], ['right front', R.pad_rf], 'front'], [['left rear', R.pad_lr], ['right rear', R.pad_rr], 'rear']]));
    photos = (b.photos || []).filter(Boolean);
    if (photos.length < 4) issues.push('Brakes: add all four brake photos.');
   } else {
@@ -200,7 +198,7 @@ export function buildScript(insp, dealer, closingLine) {
    let leaksGood = false, encGood = false;
    const after = [];
    for (const g of sec.groups) {
-    const items = g.items.filter(it => visible(insp, it) && R[it[0]] && R[it[0]] !== 'na');
+    const items = g.items.filter(it => visible(insp, it) && R[it[0]] !== 'na');
     if (!items.length) continue;
     if (g.kind === 'leaks') { leaksGood = items.every(it => R[it[0]] === 'good'); continue; }
     if (g.kind === 'enclosure') { if (R.enclosure === 'good') encGood = true; continue; }
@@ -226,9 +224,9 @@ export function buildScript(insp, dealer, closingLine) {
     const r = R[it[0]];
     if (!visible(insp, it) || (r !== 'soon' && r !== 'now')) continue;
     const note = N[it[0]] || {};
-    const text = clean(note.text) || defaultText(it[0], r, note.history);
+    const text = clean(note.text) || defaultText(it[0], r);
     const ph = (note.photos || []).filter(Boolean);
-    if (needsPhoto(g, it, note) && !ph.length) issues.push(sec.label + ': ' + it[1] + ' needs a photo' + ((it[2] || {}).history ? ' (or mark it as recommended from service history).' : '.'));
+    if (needsPhoto(g, it) && !ph.length) issues.push(sec.label + ': ' + it[1] + ' needs a photo' + (it[0] === 'cabin' || it[0] === 'airfilter' ? ' (no photo: mark it N/A).' : '.'));
     sentencesOf(sentence(text)).forEach(t => textSents.push(ph.length ? { text: t, photos: ph, group: it[0] } : { text: t }));
    }
   }
