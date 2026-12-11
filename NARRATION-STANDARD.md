@@ -23,7 +23,7 @@ Decisions approved by Steve during Phase 1. The v3 app's script builder and voic
 
 ## Layout matches the Tekion MPI (2026-12-11)
 
-Per Steve: the app follows the Tekion MPI sheet the technician submits, with the same sections, groups, item names and order, so the video and the sheet show the same findings (the closing tells the guest they match). Target video length: 1 to 1.5 minutes. This replaces the 2026-12-10 section list (front and rear suspension sections, brake lines and hoses, shocks or struts, the single leak and fluid checks, the BEV high-voltage enclosure and battery cooling items), which are not on the Tekion sheet.
+Per Steve: the app follows the Tekion MPI sheet the technician submits, with the same sections, groups, item names and order, so the video and the sheet show the same findings. Target video length: 1 to 1.5 minutes. This replaces the 2026-12-10 section list (front and rear suspension sections, brake lines and hoses, shocks or struts, the single leak and fluid checks, the BEV high-voltage enclosure and battery cooling items), which are not on the Tekion sheet.
 
 Sections and groups: Tires (Tread Depth LF, RF, LR, RR, optional dual wheels; Tire Pressure, Condition & Age: alignment, balance, rotation needed), Brakes (Brake Pads LF, RF, LR, RR), Interior & Exterior (Lights: three Tekion light items; Wipers), Under Hood (Fluid Levels: oil, cooling system, brake fluid, washer fluid, DEF optional; Filters: cabin and engine air; Belts and cooling system hoses; Battery condition, Good or Now only), Under Vehicle (Steering components, front and rear suspension; Fluid leaks: engine oil, cooling, transmission, differential optional). Battery electric vehicles hide engine-only items (oil level, DEF, engine air filter, belts, engine oil and transmission leaks).
 
@@ -78,7 +78,7 @@ Sewell → "Sool"; Ford "fifty" models, with or without a hyphen and in any lett
 
 ## Stores
 
-The technician picks their store once on each phone; the app remembers it. The store name appears in the lower right of the intro and closing card (shrunk to fit), and the closing line says "Thank you for choosing <store> for your vehicle's needs. These findings match your multi-point inspection sheet, and your service advisor can review them with you and answer any questions." The inspection-sheet sentence was added 2026-12-11 at Steve's request: the guest also receives the Tekion MPI sheet, so the video and the sheet must show the same findings. Stores: Sewell Ford Lincoln (closing says "Sewell Ford"), Sewell BMW of The Permian Basin, Sewell Chrysler Dodge Jeep Ram, Sewell Cadillac of Midland, Sewell Buick GMC of Midland, Sewell Chevrolet GMC. List kept in `engine/dealers.js`.
+The technician picks their store once on each phone; the app remembers it. The store name appears in the lower right of the intro and closing card (shrunk to fit), and the closing line says "Thank you for choosing <store> for your vehicle's needs. This video is a quick look at your completed inspection, and your service advisor can go over the full report with you and answer any questions." Changed 2026-12-11 per Steve: the video is a visual of the completed inspection, not a claim that it matches the sheet word for word. Stores: Sewell Ford Lincoln (closing says "Sewell Ford"), Sewell BMW of The Permian Basin, Sewell Chrysler Dodge Jeep Ram, Sewell Cadillac of Midland, Sewell Buick GMC of Midland, Sewell Chevrolet GMC. List kept in `engine/dealers.js`.
 
 ## Dealer settings (one file per store)
 

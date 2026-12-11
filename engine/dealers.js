@@ -9,4 +9,4 @@ export const DEALERS = [
  { id: 'buick-gmc', name: 'Sewell Buick GMC of Midland', closing: 'Sewell Buick GMC of Midland' },
  { id: 'chevrolet-gmc', name: 'Sewell Chevrolet GMC', closing: 'Sewell Chevrolet GMC' }
 ];
-export const closingLine = d => `Thank you for choosing ${d.closing} for your vehicle’s needs. These findings match your multi-point inspection sheet, and your service advisor can review them with you and answer any questions.`;
+export const closingLine = d => `Thank you for choosing ${d.closing} for your vehicle’s needs. This video is a quick look at your completed inspection, and your service advisor can go over the full report with you and answer any questions.`;
