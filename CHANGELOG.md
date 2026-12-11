@@ -1,5 +1,7 @@
 # MPI shared change log
 
+Beta numbering (from 2026-12-11, per Steve): starts at Beta 6.0. Each change adds .1 (6.1, 6.2, 6.3, 6.4); the change after x.4 moves to the next whole number (6.4 is followed by 7.0).
+
 | Date | Version / checkpoint | Change / status | Verification |
 |---|---|---|---|
 | 2026-12-07 | 1.0 | Standalone Conventional script generator, CapCut copy workflow. | Recovered original HTML; syntax check on Dec 8. |
@@ -45,6 +47,7 @@
 | 2026-12-11 | 3.0 beta 4 | Per Steve: EV drops engine oil level, keeps coolant level and leak checks; fluids spoken with the original "We topped off any fluids that needed it, and all levels are now within range."; "app only" tags removed. | Node: conventional and EV all-good scripts; headless EV run with no issues and no page errors. |
 | 2026-12-11 | 3.0 beta 5: closing line | Per Steve: closing no longer says the findings match the sheet. Now: "Thank you for choosing <store> for your vehicle's needs. This video is a quick look at your completed inspection, and your service advisor can go over the full report with you and answer any questions." | Node: closing correct for all six stores. |
 | 2026-12-11 | 3.0 beta 6 | Per Steve: spark plugs removed; the group is now "Belts and Hoses" (spark plugs were only in the group name and were never spoken or rated). | Text check: no "spark" left in the app or engine. |
+| 2026-12-11 | Beta 6.0 | Beta numbering changed: the app now shows "Beta 6.0"; next change is 6.1. No other change. | Version line checked. |
 
 ## Future entries (copy per revision)
 - Date / version:
