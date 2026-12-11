@@ -179,11 +179,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=3';
-import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=8';
+import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=9';
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=2';
 
 const el = id => document.getElementById(id);
-const VERSION = '3.0 beta 3 (2026-12-11)';
+const VERSION = '3.0 beta 4 (2026-12-11)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -320,7 +320,7 @@ function render() {
    for (const it of items) {
     const o = it[2] || {}, id = it[0], r = insp.r[id];
     const values = o.redGreen ? ['good', 'now', 'na'] : ['good', 'soon', 'now', 'na'];
-    h += '<div class="it"><span>' + esc(it[1]) + (o.opt ? ' <i>optional</i>' : '') + (o.extra ? ' <i>app only, not on Tekion</i>' : '') + '</span>' + rateHtml(id, values, false);
+    h += '<div class="it"><span>' + esc(it[1]) + (o.opt ? ' <i>optional</i>' : '') + '</span>' + rateHtml(id, values, false);
     if ((r === 'soon' || r === 'now') && g.kind !== 'service') {
      const n = insp.notes[id] ||= { text: '', photos: [], history: false };
      h += '<div class="note">';

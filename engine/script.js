@@ -21,7 +21,7 @@ export const SECTIONS = [
   { id: 'wipers', label: 'Wipers', good: ['wipers', true], items: [['wipers_f', 'Front Wipers'], ['wipers_r', 'Rear Wipers', { opt: true }]] }
  ] },
  { id: 'hood', label: 'Under Hood', lead: 'Under the hood, ', groups: [
-  { id: 'fluids', label: 'Fluid Levels', good: ['fluid levels', true], items: [['oil', 'Engine Oil Level'], ['coolant', 'Engine Cooling System', { noBev: true }], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
+  { id: 'fluids', label: 'Fluid Levels', goodSentence: 'We topped off any fluids that needed it, and all levels are now within range.', items: [['oil', 'Engine Oil Level', { noBev: true }], ['coolant', 'Coolant Level'], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
   { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', { history: true }], ['airfilter', 'Engine Air Filter', { history: true, noBev: true }]] },
   { id: 'belts', label: 'Belts/Hoses/Spark Plugs', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
   { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { redGreen: true, noBev: true }]] }
@@ -29,7 +29,7 @@ export const SECTIONS = [
  { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, groups: [
   { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses', { extra: true }]] },
   { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { extra: true, bevOnly: true }]] },
-  { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks', { noBev: true }], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true, noBev: true }]] }
+  { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks'], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true }]] }
  ] }
 ];
 
@@ -198,11 +198,13 @@ export function buildScript(insp, dealer, closingLine) {
    // Things in good condition, said in one sentence
    const phrases = [];
    let leaksGood = false, encGood = false;
+   const after = [];
    for (const g of sec.groups) {
     const items = g.items.filter(it => visible(insp, it) && R[it[0]] && R[it[0]] !== 'na');
     if (!items.length) continue;
     if (g.kind === 'leaks') { leaksGood = items.every(it => R[it[0]] === 'good'); continue; }
     if (g.kind === 'enclosure') { if (R.enclosure === 'good') encGood = true; continue; }
+    if (g.goodSentence && items.every(it => R[it[0]] === 'good')) { after.push(g.goodSentence); continue; }
     if (items.every(it => R[it[0]] === 'good')) {
      phrases.push(items.length === 1 && g.items.length > 1 ? SPOKEN[items[0][0]] : g.good);
     } else items.filter(it => R[it[0]] === 'good').forEach(it => phrases.push(SPOKEN[it[0]]));
@@ -213,6 +215,7 @@ export function buildScript(insp, dealer, closingLine) {
     s += leaksGood ? ', and we found no fluid leaks.' : '.';
     sent.push(cap(s));
    } else if (leaksGood) sent.push(cap(sec.lead + 'we found no fluid leaks.'));
+   sent.push(...after);
    if (encGood) sent.push('The high-voltage battery enclosure has no visible dents or damage.');
   }
   const textSents = sent.map(text => ({ text }));
