@@ -67,6 +67,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .mini{min-height:34px;padding:4px 10px;font-size:13px;background:#eef6ee;border-color:#9cc79c;color:#1f6b2a}
 .grp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef2f6;border-radius:8px;padding:6px 8px;margin:12px 0 6px}
 .grp b{font-size:14px}
+.badges{display:flex;gap:4px}
+.badge{font-size:12px;font-weight:bold;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.badge.ok{background:#e3f2e4;color:#1f6b2a}
+.badge.soon{background:#f2a900;color:#222}
+.badge.now{background:#b3261e;color:#fff}
 .it{padding:8px 0;border-top:1px solid #eef2f6}
 .it:first-of-type{border-top:none}
 .it>span{display:block;font-size:15px;margin-bottom:6px}
@@ -183,7 +188,7 @@ import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sen
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=2';
 
 const el = id => document.getElementById(id);
-const VERSION = 'Beta 6.1 (2026-12-11)';
+const VERSION = 'Beta 6.2 (2026-12-11)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -292,6 +297,16 @@ function concernHtml(prefix, where, concerns) {
   + '<button class="add" data-addc="' + prefix + '">+ Add concern with photo</button>';
 }
 const concernLists = {};
+// Group header badge: All good, or how many are flagged (N/A not counted).
+function badgeHtml(g, items) {
+ const rs = items.map(it => insp.r[it[0]] || 'good');
+ const soon = rs.filter(r => r === 'soon').length, now = rs.filter(r => r === 'now').length;
+ if (!soon && !now) return '<span class="badge ok">All good</span>';
+ let h = '';
+ if (soon) h += '<span class="badge soon">' + soon + ' Soon</span>';
+ if (now) h += '<span class="badge now">' + now + (g.id === 'lights' ? ' out' : ' Now') + '</span>';
+ return '<span class="badges">' + h + '</span>';
+}
 function readingVal(kind, i) { return kind === 'pad' ? insp.brakes.vals[i] : i < 4 ? insp.tires.vals[i] : insp.tires.dualVals[i - 4]; }
 function render() {
  slots = {};
@@ -304,7 +319,7 @@ function render() {
   for (const g of sec.groups) {
    const items = g.items.filter(it => visible(insp, it));
    if (!items.length) continue;
-   h += '<div class="grp"><b>' + esc(g.label) + '</b></div>';
+   h += '<div class="grp"><b>' + esc(g.label) + '</b>' + badgeHtml(g, items) + '</div>';
    if (g.kind === 'tread' || g.kind === 'pad') {
     h += '<small>' + (g.kind === 'tread' ? 'Tread depth in 32nds of an inch' : 'Lining thickness in millimeters') + '</small>';
     items.forEach((it, i) => {
