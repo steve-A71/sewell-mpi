@@ -160,8 +160,24 @@ export async function encodeWebCodecs(canvas, tl, audio, codec, opts, onProgress
  let failure = null;
  const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => failure = e });
  ve.configure({ codec, width: W, height: H, bitrate: 4e6, framerate: FPS, latencyMode: 'quality' });
- const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => failure = e });
- ae.configure({ codec: 'mp4a.40.2', sampleRate: OUT_RATE, numberOfChannels: 1, bitrate: 128000 });
+ // The MP4 needs a standard 2-byte AAC header (AudioSpecificConfig). iPhone encoders hand back
+ // their own wrapped format instead, which makes players treat the track as unreadable (silent video),
+ // so the app always writes the standard one: AAC-LC, OUT_RATE, mono.
+ const FREQS = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000];
+ const fi = FREQS.indexOf(OUT_RATE);
+ const asc = new Uint8Array([(2 << 3) | (fi >> 1), ((fi & 1) << 7) | (1 << 3)]);
+ const audioMeta = { decoderConfig: { codec: 'mp4a.40.2', sampleRate: OUT_RATE, numberOfChannels: 1, description: asc } };
+ const ae = new AudioEncoder({ output: (c, m) => {
+  if (c.byteLength >= 7) { // strip an ADTS header if an encoder adds one
+   const b = new Uint8Array(c.byteLength); c.copyTo(b);
+   if (b[0] === 0xFF && (b[1] & 0xF6) === 0xF0) {
+    const hl = (b[1] & 1) ? 7 : 9;
+    c = new EncodedAudioChunk({ type: c.type, timestamp: c.timestamp, duration: c.duration ?? undefined, data: b.subarray(hl) });
+   }
+  }
+  muxer.addAudioChunk(c, audioMeta);
+ }, error: e => failure = e });
+ ae.configure({ codec: 'mp4a.40.2', sampleRate: OUT_RATE, numberOfChannels: 1, bitrate: 128000, aac: { format: 'aac' } });
  for (let i = 0; i < audio.length; i += 4800) {
   const part = audio.slice(i, Math.min(audio.length, i + 4800));
   const d = new AudioData({ format: 'f32-planar', sampleRate: OUT_RATE, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(i / OUT_RATE * 1e6), data: part });
