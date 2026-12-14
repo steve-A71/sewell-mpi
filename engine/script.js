@@ -1,6 +1,7 @@
 // Inspection layout and the guest script, following NARRATION-STANDARD.md.
 // Sections follow the Tekion MPI order, but the app is a short visual for the guest, not a copy of Tekion.
-// Everything starts as good. The technician only taps Soon (next service interval), Now, or N/A.
+// Tire and brake readings start as good (the measurement shows they were checked); everything else starts
+// unchecked (gray) until the technician taps the group's All good or rates each item.
 
 // Item: [id, name on the tech's screen, options]
 //  opt: 'dual' shows only with dual rear wheels; true = optional item (starts N/A)
@@ -55,7 +56,10 @@ export function needsPhoto(group, it) {
  return !(group.kind === 'tread' || group.kind === 'pad' || group.kind === 'service');
 }
 // The rating, where nothing tapped means good.
-export const ratingOf = (insp, id) => (insp.r || {})[id] || 'good';
+// Items that count as good without a tap: tire and brake readings, and alignment, balance and rotation.
+export const DEFAULT_GOOD = new Set(SECTIONS.flatMap(s => s.groups).filter(g => g.kind === 'tread' || g.kind === 'pad' || g.kind === 'service').flatMap(g => g.items.map(it => it[0])));
+// The rating: 'good', 'soon', 'now', 'na', or undefined when not checked yet.
+export const ratingOf = (insp, id) => (insp.r || {})[id] || (DEFAULT_GOOD.has(id) ? 'good' : undefined);
 
 // What the guest hears for a Soon or Now item, unless the technician wrote their own.
 // Soon = next service interval.
@@ -142,7 +146,7 @@ const num = v => { const s = clean(v); return /^\d+(\.\d+)?$/.test(s) ? String(N
 export function buildScript(insp, dealer, closingLine) {
  const issues = [], out = [];
  const R0 = insp.r || {}, N = insp.notes || {};
- const R = new Proxy(R0, { get: (o, k) => o[k] || 'good' });
+ const R = new Proxy(R0, { get: (o, k) => o[k] || (DEFAULT_GOOD.has(k) ? 'good' : undefined) });
  const tech = clean(insp.tech), vehicle = clean(insp.vehicle), miles = clean(insp.miles).replace(/[,\s]/g, '');
  if (miles && !/^\d+$/.test(miles)) issues.push('Mileage: use digits only.');
  // Guest: courtesy title and last name only (house rule: no other customer details).
@@ -165,6 +169,10 @@ export function buildScript(insp, dealer, closingLine) {
  for (const sec of SECTIONS) {
   const sent = [];
   let photos = [];
+  for (const g of sec.groups) {
+   const left = g.items.filter(it => visible(insp, it) && !R[it[0]]);
+   if (left.length) issues.push(sec.label + ' – ' + g.label + ': not checked. Tap All good, or rate ' + (left.length === 1 ? left[0][1] : 'each item') + '.');
+  }
   if (sec.id === 'tires') {
    const t = insp.tires || {};
    const vals = (t.vals || []).map(num), dv = (t.dualVals || []).map(num);
@@ -198,7 +206,7 @@ export function buildScript(insp, dealer, closingLine) {
    let leaksGood = false, encGood = false;
    const after = [];
    for (const g of sec.groups) {
-    const items = g.items.filter(it => visible(insp, it) && R[it[0]] !== 'na');
+    const items = g.items.filter(it => visible(insp, it) && R[it[0]] && R[it[0]] !== 'na');
     if (!items.length) continue;
     if (g.kind === 'leaks') { leaksGood = items.every(it => R[it[0]] === 'good'); continue; }
     if (g.kind === 'enclosure') { if (R.enclosure === 'good') encGood = true; continue; }

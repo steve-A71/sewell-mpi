@@ -72,6 +72,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .badge.ok{background:#e3f2e4;color:#1f6b2a}
 .badge.soon{background:#f2a900;color:#222}
 .badge.now{background:#b3261e;color:#fff}
+.gbtn{min-height:34px;padding:4px 12px;font-size:13px;font-weight:bold;border-radius:20px;background:#dfe5eb;border:1px solid #b8c4d0;color:#435a70}
+.gbtn.on{background:#2e7d32;border-color:#2e7d32;color:#fff}
 .it{padding:8px 0;border-top:1px solid #eef2f6}
 .it:first-of-type{border-top:none}
 .it>span{display:block;font-size:15px;margin-bottom:6px}
@@ -184,11 +186,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=4';
-import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, buildScript, sentencesOf } from '../engine/script.js?v=11';
-import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=3';
+import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, ratingOf, buildScript, sentencesOf } from '../engine/script.js?v=12';
+import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=4';
 
 const el = id => document.getElementById(id);
-const VERSION = 'Beta 6.3 (2026-12-14)';
+const VERSION = 'Beta 6.4 (2026-12-14)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -297,14 +299,17 @@ function concernHtml(prefix, where, concerns) {
   + '<button class="add" data-addc="' + prefix + '">+ Add concern with photo</button>';
 }
 const concernLists = {};
-// Group header badge: All good, or how many are flagged (N/A not counted).
-function badgeHtml(g, items) {
- const rs = items.map(it => insp.r[it[0]] || 'good');
- const soon = rs.filter(r => r === 'soon').length, now = rs.filter(r => r === 'now').length;
- if (!soon && !now) return '<span class="badge ok">All good</span>';
+// Group header: Soon / Now counts, plus the group's All good button.
+// Gray = not checked yet; tapping it marks every unchecked item good (green). Tapping a green one undoes it.
+function badgeHtml(g, items, secId) {
+ const rs = items.map(it => ratingOf(insp, it[0]));
+ const soon = rs.filter(r => r === 'soon').length, now = rs.filter(r => r === 'now').length, left = rs.filter(r => !r).length;
  let h = '';
  if (soon) h += '<span class="badge soon">' + soon + ' Soon</span>';
  if (now) h += '<span class="badge now">' + now + (g.id === 'lights' ? ' out' : ' Now') + '</span>';
+ if (g.kind === 'tread' || g.kind === 'pad' || g.kind === 'service') { if (!soon && !now) h += '<span class="badge ok">All good</span>'; }
+ else if (left) h += '<button class="gbtn" data-allgrp="' + secId + ':' + g.id + '">All good</button>';
+ else h += '<button class="gbtn on" data-allgrp="' + secId + ':' + g.id + '">✓ ' + (soon || now ? 'Checked' : 'All good') + '</button>';
  return '<span class="badges">' + h + '</span>';
 }
 function readingVal(kind, i) { return kind === 'pad' ? insp.brakes.vals[i] : i < 4 ? insp.tires.vals[i] : insp.tires.dualVals[i - 4]; }
@@ -319,7 +324,7 @@ function render() {
   for (const g of sec.groups) {
    const items = g.items.filter(it => visible(insp, it));
    if (!items.length) continue;
-   h += '<div class="grp"><b>' + esc(g.label) + '</b>' + badgeHtml(g, items) + '</div>';
+   h += '<div class="grp"><b>' + esc(g.label) + '</b>' + badgeHtml(g, items, sec.id) + '</div>';
    if (g.kind === 'tread' || g.kind === 'pad') {
     h += '<small>' + (g.kind === 'tread' ? 'Tread depth in 32nds of an inch' : 'Lining thickness in millimeters') + '</small>';
     items.forEach((it, i) => {
@@ -334,7 +339,7 @@ function render() {
    }
    for (const it of items) {
     const o = it[2] || {}, id = it[0], r = insp.r[id];
-    const values = g.kind === 'service' ? ['soon', 'now'] : o.passFail ? ['now', 'na'] : ['soon', 'now', 'na'];
+    const values = g.kind === 'service' ? ['soon', 'now'] : o.passFail ? ['good', 'now', 'na'] : ['good', 'soon', 'now', 'na'];
     h += '<div class="it"><span>' + esc(it[1]) + (o.opt ? ' <i>optional</i>' : '') + '</span>' + rateHtml(id, values, false);
     if ((r === 'soon' || r === 'now') && g.kind !== 'service') {
      const n = insp.notes[id] ||= { text: '', photos: [], history: false };
@@ -356,7 +361,7 @@ function render() {
   concernLists['c_' + sec.id + '_'] = cl;
   h += '</section>';
  }
- el('checks').innerHTML = '<p class="warn" style="margin:0 0 12px">Everything counts as good. Tap ⚠ Soon (next service interval) or ✕ Now only for what is not, or N/A for what this vehicle does not have.</p>' + h;
+ el('checks').innerHTML = '<p class="warn" style="margin:0 0 12px">Tire and brake readings count as good unless you tap ⚠ Soon (next service interval) or ✕ Now. Every other group starts gray: tap its All good button after you check it, and flag anything that is not good.</p>' + h;
  // Custom points
  el('custom').innerHTML = insp.custom.map((c, i) => '<div class="concern" style="background:#f4f8fc;border-color:#d4e2ef"><button class="x" data-delcustom="' + i + '">Remove</button>'
   + '<input data-ctitle="' + i + '" placeholder="Name, e.g. Rear differential service" value="' + esc(c.title) + '">'
@@ -374,6 +379,15 @@ function render() {
 document.addEventListener('click', e => {
  const s = e.target.closest('[data-slot]');
  if (s) { const t = slots[s.dataset.slot]; if (t) openPhotoMenu(t); return; }
+ const gb = e.target.closest('[data-allgrp]');
+ if (gb) {
+  const [sid, gid] = gb.dataset.allgrp.split(':');
+  const g = SECTIONS.find(x => x.id === sid).groups.find(x => x.id === gid);
+  const items = g.items.filter(it => visible(insp, it));
+  if (items.some(it => !insp.r[it[0]])) items.forEach(it => { if (!insp.r[it[0]]) insp.r[it[0]] = 'good'; });
+  else items.forEach(it => { if (insp.r[it[0]] === 'good') delete insp.r[it[0]]; });
+  changed(true); return;
+ }
  const rb = e.target.closest('.rate button');
  if (rb) {
   const id = rb.parentElement.dataset.rate, v = rb.dataset.v;
@@ -478,7 +492,7 @@ function pump() {
  const sents = queue.shift(), key = keyOf(sents);
  if (voiceCache.has(key)) return pump();
  if (!worker) {
-  worker = new Worker('../engine/voice-worker.js?v=2', { type: 'module' });
+  worker = new Worker('../engine/voice-worker.js?v=3', { type: 'module' });
   worker.onerror = e => { working = null; el('err').textContent = 'Voice engine stopped: ' + (e.message || 'unknown error'); pump(); };
  }
  working = { key };
@@ -546,7 +560,6 @@ el('make').onclick = async () => {
   el('out').hidden = false; el('progress').style.width = '100%';
   Object.assign(timings, { video: tl.total.toFixed(1) + ' s', narrationWait: voiceWait.toFixed(1) + ' s', build: ((performance.now() - t1) / 1000).toFixed(1) + ' s', totalWait: ((performance.now() - t0) / 1000).toFixed(1) + ' s', method: res.method, size: (res.blob.size / 1048576).toFixed(1) + ' MB' });
   status('Done: ' + tl.total.toFixed(0) + ' s video. Waited ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s (narration ' + voiceWait.toFixed(0) + ' s, video ' + ((performance.now() - t1) / 1000).toFixed(0) + ' s, ' + res.method + ').');
-  if (ext !== 'mp4') el('err').textContent = 'This phone made a WebM file. Tekion may not accept it.';
  } catch (e) {
   status('Stopped.'); el('err').textContent = 'Error: ' + (e && e.message ? e.message : e);
  } finally {
@@ -657,7 +670,7 @@ try { el('readyCard').hidden = localStorage.getItem('mpi-voice-ready') === '1'; 
 el('getReady').onclick = () => {
  if (working) { el('readyStatus').textContent = 'The voice is already loading in the background. Keep this screen open.'; return; }
  el('getReady').disabled = true; el('readyStatus').textContent = 'Downloading and warming up the voice…';
- if (!worker) { worker = new Worker('../engine/voice-worker.js?v=2', { type: 'module' }); worker.onerror = e => { el('readyStatus').textContent = 'Could not load the voice: ' + (e.message || 'error') + '. Check Wi-Fi and try again.'; el('getReady').disabled = false; }; }
+ if (!worker) { worker = new Worker('../engine/voice-worker.js?v=3', { type: 'module' }); worker.onerror = e => { el('readyStatus').textContent = 'Could not load the voice: ' + (e.message || 'error') + '. Check Wi-Fi and try again.'; el('getReady').disabled = false; }; }
  const prev = worker.onmessage;
  working = { key: 'warmup' };
  worker.onmessage = ({ data }) => {

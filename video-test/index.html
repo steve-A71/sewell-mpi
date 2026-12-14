@@ -267,7 +267,7 @@ await makeCard();
 const RATE = 24000, OUT_RATE = 48000;
 let worker = null;
 function voice(sections, onMessage) {
- if (!worker) worker = new Worker('../engine/voice-worker.js?v=2', { type: 'module' });
+ if (!worker) worker = new Worker('../engine/voice-worker.js?v=3', { type: 'module' });
  return new Promise((resolve, reject) => {
   worker.onmessage = ({ data }) => {
    if (data.type === 'error') reject(Error(data.message));

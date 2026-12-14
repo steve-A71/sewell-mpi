@@ -1,6 +1,17 @@
 // Runs the voice engine off the main thread so the page stays responsive.
 let lib = null;
 
+// The voice model is pinned to one published version so it can never change on its own.
+// Every download of the model or voices from Hugging Face is redirected from "main" to this version.
+const MODEL = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/';
+const MODEL_REVISION = '1939ad2a8e416c0acfeecc08a694d14ef25f2231'; // published 2025-02-08
+const realFetch = self.fetch.bind(self);
+self.fetch = (input, init) => {
+ const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+ if (url.startsWith(MODEL + 'main/')) return realFetch(MODEL + MODEL_REVISION + '/' + url.slice((MODEL + 'main/').length), init);
+ return realFetch(input, init);
+};
+
 // Each sentence comes back with about 0.4 s of silence in front and 0.5 s behind,
 // which stacks to roughly a second of dead air between sentences. Trim to a natural gap.
 const KEEP = 0.12; // seconds of silence kept at each end of a sentence

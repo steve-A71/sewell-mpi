@@ -198,10 +198,12 @@ export async function encodeWebCodecs(canvas, tl, audio, codec, opts, onProgress
  muxer.finalize();
  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), method: 'fast (' + codec + ')' };
 }
-const REC_TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+// MP4 only: a WebM file may not play on the guest's phone, so the app never makes one.
+const REC_TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4'];
+export const NO_VIDEO = 'This phone’s browser can’t make the video. Open the app in Chrome and try again, or record a regular video of your findings and upload it to the RO.';
 export async function encodeRecorder(canvas, tl, audio, audioCtx, opts, onProgress) {
  const type = REC_TYPES.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
- if (!type) throw Error('This phone cannot record video in the browser.');
+ if (!type) throw Error(NO_VIDEO);
  const g = canvas.getContext('2d', { alpha: false });
  await audioCtx.resume();
  const buf = audioCtx.createBuffer(1, audio.length, OUT_RATE);
