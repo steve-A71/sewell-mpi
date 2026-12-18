@@ -93,7 +93,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
-<header><span id="voiceBadge">Voice: idle</span><strong>Sewell Video MPI <small style="color:#f2a900;font-size:12px">BETA</small></strong><span id="storeLine">VERSION 3</span></header>
+<header><span id="voiceBadge">Voice: idle</span><strong>Sewell Video MPI <small id="betaTag" style="color:#f2a900;font-size:12px">BETA</small></strong><span id="storeLine">VERSION 3</span></header>
 <main>
 
 <section class="card" id="readyCard" hidden>
@@ -190,7 +190,7 @@ import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, ratingOf, buildS
 import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=5';
 
 const el = id => document.getElementById(id);
-const VERSION = 'Beta 7.0 (2026-12-18)';
+const VERSION = 'Beta 7.1 (2026-12-18)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -687,6 +687,7 @@ el('getReady').onclick = () => {
  worker.postMessage({ sections: [['Ready.']], voice: VOICE.voice, speed: VOICE.speed, kind: VOICE.kind, blend: VOICE.blend });
 };
 el('ver').textContent = VERSION;
+el('betaTag').textContent = 'BETA ' + (VERSION.match(/\d+\.\d+/) || [''])[0];
 el('report').onclick = async () => {
  const ua = navigator.userAgent;
  const phone = /iPhone|iPad/.test(ua) ? 'iPhone iOS ' + ((ua.match(/OS (\d+[_\d]*)/) || [])[1] || '?').replace(/_/g, '.') : /Android/.test(ua) ? 'Android ' + ((ua.match(/Android ([\d.]+)/) || [])[1] || '') + ' ' + ((ua.match(/; ([^;)]+) Build/) || [])[1] || '') : 'Other';
