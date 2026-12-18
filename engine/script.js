@@ -15,6 +15,11 @@ export const SECTIONS = [
  { id: 'brakes', label: 'Brakes', groups: [
   { id: 'pads', label: 'Brake Pads', kind: 'pad', items: [['pad_lf', 'Left front'], ['pad_rf', 'Right front'], ['pad_lr', 'Left rear'], ['pad_rr', 'Right rear']] }
  ] },
+ { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, photoHint: 'General photos, up to 4 (front and rear suspension, lines and hoses)', groups: [
+  { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses']] },
+  { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { bevOnly: true }]] },
+  { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks'], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true }]] }
+ ] },
  { id: 'ie', label: 'Interior & Exterior', lead: '', groups: [
   { id: 'lights', label: 'Lights', good: ['lights', true], items: [['lt_front', 'Headlights/Turn Signals/High Beams/Fog Lights', { passFail: true }], ['lt_rear', 'Tail Lights/Turn Signals/Brake Lights/Reverse Lights', { passFail: true }], ['lt_lamps', 'Exterior Lamps/Hazard Lights', { passFail: true }]] },
   { id: 'wipers', label: 'Wipers', good: ['wipers', true], items: [['wipers_f', 'Front Wipers'], ['wipers_r', 'Rear Wipers', { opt: true }]] }
@@ -24,11 +29,6 @@ export const SECTIONS = [
   { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', {}], ['airfilter', 'Engine Air Filter', { noBev: true }]] },
   { id: 'belts', label: 'Belts and Hoses', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
   { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { passFail: true, noBev: true }]] }
- ] },
- { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, photoHint: 'General photos, up to 4 (front and rear suspension, lines and hoses)', groups: [
-  { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses']] },
-  { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { bevOnly: true }]] },
-  { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks'], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true }]] }
  ] }
 ];
 
