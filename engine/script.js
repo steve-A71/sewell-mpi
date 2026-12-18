@@ -19,13 +19,13 @@ export const SECTIONS = [
   { id: 'lights', label: 'Lights', good: ['lights', true], items: [['lt_front', 'Headlights/Turn Signals/High Beams/Fog Lights', { passFail: true }], ['lt_rear', 'Tail Lights/Turn Signals/Brake Lights/Reverse Lights', { passFail: true }], ['lt_lamps', 'Exterior Lamps/Hazard Lights', { passFail: true }]] },
   { id: 'wipers', label: 'Wipers', good: ['wipers', true], items: [['wipers_f', 'Front Wipers'], ['wipers_r', 'Rear Wipers', { opt: true }]] }
  ] },
- { id: 'hood', label: 'Under Hood', lead: 'Under the hood, ', groups: [
+ { id: 'hood', label: 'Under Hood', lead: 'Under the hood, ', photos: 4, photoHint: 'General photos, up to 4 (optional)', groups: [
   { id: 'fluids', label: 'Fluid Levels', goodSentence: 'We topped off any fluids that needed it, and all levels are now within range.', items: [['oil', 'Engine Oil Level', { noBev: true }], ['coolant', 'Coolant Level'], ['brakefluid', 'Brake Reservoir Fluid'], ['washer', 'Windshield Washer Fluid'], ['def', 'Diesel Exhaust Fluid (DEF)', { opt: true, noBev: true }]] },
   { id: 'filters', label: 'Filters & Cooling Systems', good: ['air filters', true], items: [['cabin', 'Cabin Air Filter', {}], ['airfilter', 'Engine Air Filter', { noBev: true }]] },
   { id: 'belts', label: 'Belts and Hoses', good: ['belts and hoses', true], items: [['belts', 'Belts: Engine, Accessory, Serpentine and/or V-drive', { noBev: true }], ['hoses', 'Cooling System Hoses', { noBev: true }]] },
   { id: 'battery', label: 'Battery', good: ['battery', false], items: [['battery', 'Battery Condition', { passFail: true, noBev: true }]] }
  ] },
- { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, groups: [
+ { id: 'under', label: 'Under Vehicle', lead: 'Underneath, ', photos: 4, photoHint: 'General photos, up to 4 (front and rear suspension, lines and hoses)', groups: [
   { id: 'steer', label: 'Steering/Suspension', good: ['steering, suspension, and brake lines and hoses', true], items: [['steering', 'Steering Components'], ['fsusp', 'Front Suspension Components'], ['rsusp', 'Rear Suspension Components'], ['lines', 'Brake Lines and Hoses']] },
   { id: 'hv', label: 'High-Voltage Battery', kind: 'enclosure', items: [['enclosure', 'Battery Enclosure', { bevOnly: true }]] },
   { id: 'leaks', label: 'Check For Fluid Leaks', kind: 'leaks', items: [['leak_oil', 'Engine Oil Leaks', { noBev: true }], ['leak_cool', 'Cooling System Leaks'], ['leak_trans', 'Transmission System Leaks', { noBev: true }], ['leak_diff', 'Differential', { opt: true }]] }
@@ -241,6 +241,12 @@ export function buildScript(insp, dealer, closingLine) {
   textSents.push(...concernSentences(C[sec.id], sec.label));
   if (!textSents.length) continue;
   if (sec.id !== 'tires' && sec.id !== 'brakes') photos = ((insp.secPhotos || {})[sec.id] || []).filter(Boolean);
+  // Wiper photos (driver front, passenger front, rear) play with Interior & Exterior; rear only if the vehicle has one.
+  if (sec.id === 'ie') {
+   const wp = insp.wiperPhotos || [];
+   const rearOn = R.wipers_r !== 'na';
+   photos = photos.concat([wp[0], wp[1], rearOn ? wp[2] : null].filter(Boolean));
+  }
   out.push({ id: sec.id, label: sec.label, photos, sentences: textSents });
  }
 

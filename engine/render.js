@@ -38,40 +38,51 @@ export async function makeCard({ storeName, background = '#000000' }) {
 // ---------- Timeline ----------
 // sections: [{ card: bool, photos: [bitmap], sentences: [{ text, photos?: [bitmap] }] }]
 // clips: Float32Array per section (24 kHz); lengths: per-sentence sample counts per section.
+// Every photo stays on screen at least this long. When a run of sentences is too short for its photos,
+// the video holds on them (a short silence) before the next sentence, so each photo can be seen.
+const MIN_PHOTO = 1.5;
 export function buildTimeline(sections, clips, lengths, card) {
  let t = LEAD;
  const shots = [], words = [], segs = [];
  sections.forEach((s, i) => {
   const segStart = i === 0 ? 0 : t;
-  const audioStart = t;
-  const segEnd = t + clips[i].length / RATE + (i < sections.length - 1 ? GAP : TAIL);
-  let at = audioStart;
-  const sent = s.sentences.map((x, k) => { const from = at; at += (lengths[i][k] || 0) / RATE; return { ...x, from, to: at }; });
-  sent.forEach(x => words.push({ text: x.text, from: x.from, to: x.to, segEnd, onCard: false }));
+  const last = i === sections.length - 1;
+  const L = s.sentences.map((_, k) => (lengths[i] && lengths[i][k]) || 0);
+  const offs = [0]; L.forEach(n => offs.push(offs.at(-1) + n));
   // Runs of consecutive sentences sharing a picture source.
   const runs = [];
-  sent.forEach((x, k) => {
+  s.sentences.forEach((x, k) => {
    const own = x.photos && x.photos.length ? x.photos : null;
    const key = own ? 'own' + (x.group || k) : 'main';
    if (runs.length && runs.at(-1).key === key) runs.at(-1).to = k; else runs.push({ key, from: k, to: k, photos: own });
   });
-  let mainUsed = false;
+  const parts = [], secWords = [];
+  let at = t, mainUsed = false, segEnd = t;
   runs.forEach((r, ri) => {
-   const start = ri === 0 ? segStart : sent[r.from].from;
-   const end = ri < runs.length - 1 ? sent[runs[ri + 1].from].from : segEnd;
+   const lastRun = ri === runs.length - 1;
+   const start = ri === 0 ? segStart : at;
+   const a0 = offs[r.from], a1 = lastRun ? clips[i].length : offs[r.to + 1];
+   let st = at;
+   for (let k = r.from; k <= r.to; k++) { const from = st; st += L[k] / RATE; secWords.push({ text: s.sentences[k].text, from, to: st }); }
+   parts.push({ at, from: a0, to: a1 });
+   at += (a1 - a0) / RATE;
+   let end = at + (lastRun ? (last ? TAIL : GAP) : 0);
    let pics = r.photos;
    if (!pics) {
     if (s.card || !s.photos.length) pics = [card];
     else if (!mainUsed) { pics = s.photos; mainUsed = true; }
     else pics = [s.photos.at(-1)];
    }
+   const need = pics.length * MIN_PHOTO;
+   if (end - start < need) { const hold = need - (end - start); end += hold; at += hold; }
    const per = (end - start) / pics.length;
    pics.forEach((p, k) => shots.push({ start: start + k * per, end: start + (k + 1) * per, photo: p }));
+   if (lastRun) segEnd = end;
   });
-  segs.push({ start: segStart, end: segEnd, audioStart, audioSeconds: clips[i].length / RATE });
+  secWords.forEach(w => words.push({ ...w, segEnd, onCard: false }));
+  segs.push({ start: segStart, end: segEnd, parts });
   t = segEnd;
  });
- // Words show on the card style when the shot is the card.
  return { shots, words, segs, total: t };
 }
 
@@ -129,11 +140,15 @@ export function drawFrame(g, tl, t, { card, fade = true, words = true }) {
 // ---------- Audio ----------
 export function mixAudio(tl, clips) {
  const out = new Float32Array(Math.ceil(tl.total * OUT_RATE));
+ // Each section's voice is placed in parts, so a hold for photos can sit between sentences.
  tl.segs.forEach((s, i) => {
-  const c = clips[i], o = Math.round(s.audioStart * OUT_RATE);
-  for (let j = 0; j < c.length * 2 && o + j < out.length; j++) {
-   const x = j / 2, a = Math.floor(x), b = Math.min(c.length - 1, a + 1);
-   out[o + j] = c[a] + (c[b] - c[a]) * (x - a);
+  const c = clips[i];
+  for (const p of s.parts) {
+   const o = Math.round(p.at * OUT_RATE), n = p.to - p.from;
+   for (let j = 0; j < n * 2 && o + j < out.length; j++) {
+    const x = p.from + j / 2, a = Math.floor(x), b = Math.min(c.length - 1, a + 1);
+    out[o + j] = c[a] + (c[b] - c[a]) * (x - a);
+   }
   }
  });
  let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));

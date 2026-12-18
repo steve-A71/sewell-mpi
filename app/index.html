@@ -186,11 +186,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script type="module">
 import { DEALERS, closingLine } from '../engine/dealers.js?v=4';
-import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, ratingOf, buildScript, sentencesOf } from '../engine/script.js?v=12';
-import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=4';
+import { SECTIONS, TIRE_RECS, visible, needsPhoto, defaultText, ratingOf, buildScript, sentencesOf } from '../engine/script.js?v=13';
+import { loadBrand, makeCard, buildTimeline, mixAudio, webCodecsCodec, encodeWebCodecs, encodeRecorder, RATE } from '../engine/render.js?v=5';
 
 const el = id => document.getElementById(id);
-const VERSION = 'Beta 6.4 (2026-12-14)';
+const VERSION = 'Beta 7.0 (2026-12-18)';
 const timings = {};
 const VOICE = { voice: 'am_puck', blend: { mix: 'am_michael', amount: 0.10 }, speed: 1.1, kind: 'wasm' };
 const SAY = [
@@ -350,11 +350,17 @@ function render() {
     }
     h += '</div>';
    }
+   if (g.id === 'wipers') {
+    const wp = insp.wiperPhotos ||= [null, null, null];
+    const ws = [['w0', 'Driver front'], ['w1', 'Passenger front']].concat(insp.r.wipers_r !== 'na' ? [['w2', 'Rear']] : []);
+    const keys = ws.map(w => w[0]);
+    h += '<small style="display:block;margin-top:8px">Wiper photos (optional)</small><div class="photos">' + ws.map(([k, l]) => { slotFor(k, 'Wiper ' + l, wp, +k[1], keys); return slotHtml(k, l, wp[+k[1]]); }).join('') + '</div>';
+   }
    if (g.id === 'tirecare') h += '<label class="f" for="trec">Recommendation the guest hears</label><select id="trec">' + TIRE_RECS.map(r => '<option value="' + r[0] + '"' + ((t.rec || '') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>';
   }
   if (sec.id !== 'tires' && sec.id !== 'brakes') {
    const sp = insp.secPhotos[sec.id] ||= [];
-   h += '<small style="display:block;margin-top:10px">' + (sec.photos ? 'General photos, up to ' + sec.photos + ' (front and rear suspension, lines and hoses)' : 'Section photo (optional; without one the video shows the Sewell card)') + '</small><div class="photos">' + listPhotos('sp_' + sec.id + '_', sec.label, sp, sec.photos || 2) + '</div>';
+   h += '<small style="display:block;margin-top:10px">' + (sec.photoHint || 'Section photo (optional; without one the video shows the Sewell card)') + '</small><div class="photos">' + listPhotos('sp_' + sec.id + '_', sec.label, sp, sec.photos || 2) + '</div>';
   }
   const cl = insp.concerns[sec.id] ||= [];
   h += concernHtml('c_' + sec.id + '_', sec.label, cl);
